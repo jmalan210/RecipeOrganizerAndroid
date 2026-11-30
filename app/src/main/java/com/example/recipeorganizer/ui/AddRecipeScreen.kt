@@ -45,6 +45,8 @@ import com.example.recipeorganizer.model.Instruction
 import com.example.recipeorganizer.model.Recipe
 import com.example.recipeorganizer.model.Tag
 import com.example.recipeorganizer.model.tagList
+import java.util.Queue
+import kotlin.math.round
 
 
 //Handles the screen to add and edit a recipe
@@ -62,6 +64,9 @@ fun AddRecipeScreen(onNavigate: (String ) -> Unit, recLib: RecipeLibrary, recRep
     }
     val ingredientName = remember { mutableStateOf("") }
     val ingredientQuantity = remember { mutableStateOf("") }
+    val fractionList = listOf<String>("None", "1/8", "1/4", "1/3", "3/8", "1/2", "5/8", "2/3", "3/4", "7/8")
+    val ingredientFraction = remember { mutableStateOf("None") }
+    val fractionDropdownExpanded = remember{mutableStateOf(false)}
     val ingredientUnit = remember { mutableStateOf<String?>(null) }
     val unitDropdownExpanded = remember { mutableStateOf(false) }
     val unitList: List<String> = listOf(
@@ -110,18 +115,46 @@ fun AddRecipeScreen(onNavigate: (String ) -> Unit, recLib: RecipeLibrary, recRep
     val recipeSaved = remember { mutableStateOf(false) }
     val recipeSaveFailed = remember { mutableStateOf(false) }
 
+    //converts between fractional quantities to decimals and returns a summed whole and fractional Double value
+    fun convertIngredientQuantity(quantity: String, fraction: String): Double? {
+        val convertedQuantity = quantity.ifBlank{"0"}.toIntOrNull()
+        val convertedFraction =
+            when (fraction) {
+                "None" -> 0.0
+                "1/8" -> 0.125
+                "1/4" -> 0.25
+                "1/3" -> 1.0/3.0
+                "3/8" -> 0.375
+                "1/2" -> 0.5
+                "5/8" -> 0.625
+                "2/3" -> 2.0/3.0
+                "3/4" -> 0.75
+                "7/8" -> 0.875
+                else -> null
+            }
+        if (convertedQuantity != null && convertedQuantity >= 0 && convertedFraction != null) {
+            val combinedQuantity = convertedQuantity + convertedFraction
+            if (combinedQuantity > 0) {
+                return combinedQuantity
+            } else return null
 
-    //adds an ingredient to ingredientList and resets field values to empty
-    fun addIngredient(name: String, quantity: String, unit: String?) {
-        val convertedQuantity = quantity.toDoubleOrNull()
-        if (convertedQuantity != null && convertedQuantity > 0 && name.isNotBlank()) {
-            val ingredient = Ingredient(name, convertedQuantity, unit)
-            ingredientList.add(ingredient)
-            ingredientName.value = ""
-            ingredientQuantity.value = ""
-            ingredientUnit.value = null
-        }
+        } else return null
     }
+    //adds an ingredient to ingredientList and resets field values to empty
+    fun addIngredient(name: String, quantity: String, unit: String?, fraction: String) {
+        val combinedQuantity = convertIngredientQuantity(quantity, fraction )
+
+
+            if (combinedQuantity != null && name.isNotBlank()) {
+                val ingredient = Ingredient(name, combinedQuantity, unit)
+                ingredientList.add(ingredient)
+                ingredientName.value = ""
+                ingredientQuantity.value = ""
+                ingredientUnit.value = null
+                ingredientFraction.value = "None"
+            }
+        }
+
 
     //adds an instruction to instructionList and resets field values to empty
     fun addInstruction(step: String) {
@@ -233,6 +266,9 @@ fun AddRecipeScreen(onNavigate: (String ) -> Unit, recLib: RecipeLibrary, recRep
                     supportingText = {if (hours.value.isNotBlank() && (convertedHoursInput == null || convertedHoursInput < 0 ))
                         Text("Please enter a whole number of 0 or greater")}
                 )
+
+
+
                 val convertedMinutesInput = minutes.value.toIntOrNull()
                 OutlinedTextField(
                     minutes.value,
@@ -253,8 +289,8 @@ fun AddRecipeScreen(onNavigate: (String ) -> Unit, recLib: RecipeLibrary, recRep
                     verticalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
 
-                    val convertedQuantityInput = ingredientQuantity.value.toIntOrNull()
-                    val quantityInputError = ingredientQuantity.value.isNotBlank() && (convertedQuantityInput == null || convertedQuantityInput <= 0)
+                    val convertedQuantityInput = ingredientQuantity.value.ifBlank{"0"}.toIntOrNull()
+                    val quantityInputError = ingredientQuantity.value.isNotBlank() && (convertedQuantityInput == null || convertedQuantityInput < 0)
                     Row(
                         horizontalArrangement = Arrangement.spacedBy(8.dp),
                         verticalAlignment = Alignment.CenterVertically
@@ -274,13 +310,40 @@ fun AddRecipeScreen(onNavigate: (String ) -> Unit, recLib: RecipeLibrary, recRep
 
 
                         )
+                        ExposedDropdownMenuBox(expanded = fractionDropdownExpanded.value, onExpandedChange = {newFractionDropdownExpanded -> fractionDropdownExpanded.value = newFractionDropdownExpanded },
+                            modifier = Modifier.weight(1F)) {
+                            OutlinedTextField(
+                                value = ingredientFraction.value,
+                                readOnly = true,
+                                onValueChange = {},
+                                label = {Text("Fraction")},
+                                trailingIcon = {
+                                    ExposedDropdownMenuDefaults.TrailingIcon(
+                                        expanded = fractionDropdownExpanded.value
+                                    )
+                                },
+                                modifier = Modifier.menuAnchor(type = ExposedDropdownMenuAnchorType.PrimaryNotEditable, enabled = true)
+
+                            )
+
+                            ExposedDropdownMenu(
+                                expanded = fractionDropdownExpanded.value,
+                                onDismissRequest = {fractionDropdownExpanded.value = false}
+                            ) {
+                                fractionList.forEach { fraction ->
+                                    DropdownMenuItem(text = {Text(fraction)},
+                                        onClick = {ingredientFraction.value = fraction
+                                            fractionDropdownExpanded.value = false})
+                                }
+                            }
+                        }
 
                         ExposedDropdownMenuBox(
                             expanded = unitDropdownExpanded.value,
                             onExpandedChange = { newUnitDropdownExpanded ->
                                 unitDropdownExpanded.value = newUnitDropdownExpanded
                             },
-                            modifier = Modifier.weight(1.5F)
+                            modifier = Modifier.weight(1.0F)
                         ) {
                             OutlinedTextField(
                                 value = ingredientUnit.value ?: "",
@@ -310,7 +373,7 @@ fun AddRecipeScreen(onNavigate: (String ) -> Unit, recLib: RecipeLibrary, recRep
                         }
                     }
                     if (quantityInputError) {
-                        Text("Please enter a whole number greater than 0")
+                        Text("Please enter a whole number of 0 or greater")
                     }
 
                         OutlinedTextField(
@@ -331,19 +394,27 @@ fun AddRecipeScreen(onNavigate: (String ) -> Unit, recLib: RecipeLibrary, recRep
                                     addIngredient(
                                         ingredientName.value,
                                         ingredientQuantity.value,
-                                        ingredientUnit.value
+                                        ingredientUnit.value,
+                                        ingredientFraction.value
                                     )
                                 } else {
-                                    ingredientList[editedIngredient.value!!] =
-                                        Ingredient(
-                                            ingredientName.value,
-                                            ingredientQuantity.value.toDouble(),
-                                            ingredientUnit.value
-                                        )
-                                    editedIngredient.value = null
-                                    ingredientName.value = ""
-                                    ingredientQuantity.value = ""
-                                    ingredientUnit.value = null
+                                    val combinedQuantity = convertIngredientQuantity(
+                                        ingredientQuantity.value,
+                                        ingredientFraction.value
+                                    )
+                                    if (combinedQuantity != null && ingredientName.value.isNotBlank()) {
+                                        ingredientList[editedIngredient.value!!] =
+                                            Ingredient(
+                                                ingredientName.value,
+                                                combinedQuantity,
+                                                ingredientUnit.value
+                                            )
+                                        editedIngredient.value = null
+                                        ingredientName.value = ""
+                                        ingredientQuantity.value = ""
+                                        ingredientUnit.value = null
+                                        ingredientFraction.value = "None"
+                                    }
                                 }
                             },
                             modifier = Modifier.fillMaxWidth())
@@ -391,7 +462,27 @@ fun AddRecipeScreen(onNavigate: (String ) -> Unit, recLib: RecipeLibrary, recRep
                                 editedIngredient.value = index
                                 ingredientName.value = ingredient.name
                                 ingredientUnit.value = ingredient.unit
-                                ingredientQuantity.value = ingredient.quantity.toString()
+                                val wholeQuantity = ingredient.quantity.toInt()
+                                val fractionalQuantity = ingredient.quantity - wholeQuantity
+                                val roundedFraction  = round(fractionalQuantity * 1000) / 1000
+                                val fractionString =
+                                    when (roundedFraction) {
+                                        0.0 -> "None"
+                                        0.125 -> "1/8"
+                                        0.25 -> "1/4"
+                                        0.333 -> "1/3"
+                                        0.375 -> "3/8"
+                                        0.5 -> "1/2"
+                                        0.625 -> "5/8"
+                                        0.667 -> "2/3"
+                                        0.75 -> "3/4"
+                                        0.875 -> "7/8"
+                                        else -> null
+                                    }
+                               if (fractionString != null) {
+                                   ingredientFraction.value = fractionString
+                                   ingredientQuantity.value = wholeQuantity.toString()
+                               }
                             },
                             modifier = Modifier.size(48.dp),
                             contentPadding = PaddingValues(1.dp),
