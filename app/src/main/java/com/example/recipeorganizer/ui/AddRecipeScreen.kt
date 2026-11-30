@@ -35,7 +35,10 @@ import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.Home
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.material3.OutlinedCard
+import androidx.core.text.isDigitsOnly
 import com.example.recipeorganizer.data.RecipeLibrary
 import com.example.recipeorganizer.data.RecipeRepository
 import com.example.recipeorganizer.model.Ingredient
@@ -201,13 +204,17 @@ fun AddRecipeScreen(onNavigate: (String ) -> Unit, recLib: RecipeLibrary, recRep
                 maxLines = 5,
                 modifier = Modifier.fillMaxWidth()
             )
-
+            val convertedServingsInput = servings.value.toIntOrNull()
             OutlinedTextField(
                 servings.value,
                 onValueChange = { newServings -> servings.value = newServings },
                 label = { Text("Servings") },
                 singleLine = true,
-                modifier = Modifier.fillMaxWidth()
+                modifier = Modifier.fillMaxWidth(),
+                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                isError = servings.value.isNotBlank() && servings.value.toIntOrNull() == null,
+                supportingText = {if (servings.value.isNotBlank() && (convertedServingsInput == null || convertedServingsInput <= 0))
+                Text("Please enter a whole number greater than zero")}
             )
 
             if (errorMessage.value.isNotBlank()) {
@@ -215,20 +222,29 @@ fun AddRecipeScreen(onNavigate: (String ) -> Unit, recLib: RecipeLibrary, recRep
             }
 
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                val convertedHoursInput = hours.value.toIntOrNull()
                 OutlinedTextField(
                     hours.value,
                     onValueChange = { newHours -> hours.value = newHours },
                     label = { Text("Hours") },
                     singleLine = true,
-                    modifier = Modifier.weight(1F)
+                    modifier = Modifier.weight(1F),
+                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                    isError = hours.value.isNotBlank() && (convertedHoursInput == null || convertedHoursInput < 0),
+                    supportingText = {if (hours.value.isNotBlank() && (convertedHoursInput == null || convertedHoursInput < 0 ))
+                        Text("Please enter a whole number of 0 or greater")}
                 )
-
+                val convertedMinutesInput = minutes.value.toIntOrNull()
                 OutlinedTextField(
                     minutes.value,
                     onValueChange = { newMinutes -> minutes.value = newMinutes },
                     label = { Text("Minutes") },
                     singleLine = true,
-                    modifier = Modifier.weight(1F)
+                    modifier = Modifier.weight(1F),
+                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                    isError = minutes.value.isNotBlank() && (convertedMinutesInput == null || convertedMinutesInput !in 0..59),
+                    supportingText = {if (minutes.value.isNotBlank() && (convertedMinutesInput == null || (convertedMinutesInput !in 0..59)))
+                        Text("Please Enter a whole number between 0 and 59")}
                 )
             }
 
@@ -238,6 +254,8 @@ fun AddRecipeScreen(onNavigate: (String ) -> Unit, recLib: RecipeLibrary, recRep
                     verticalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
 
+                    val convertedQuantityInput = ingredientQuantity.value.toIntOrNull()
+                    val quantityInputError = ingredientQuantity.value.isNotBlank() && (convertedQuantityInput == null || convertedQuantityInput <= 0)
                     Row(
                         horizontalArrangement = Arrangement.spacedBy(8.dp),
                         verticalAlignment = Alignment.CenterVertically
@@ -251,7 +269,11 @@ fun AddRecipeScreen(onNavigate: (String ) -> Unit, recLib: RecipeLibrary, recRep
                             },
                             label = { Text("Quantity") },
                             singleLine = true,
-                            modifier = Modifier.weight(1.0F)
+                            modifier = Modifier.weight(1.0F),
+                            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                            isError = quantityInputError,
+
+
                         )
 
                         ExposedDropdownMenuBox(
@@ -287,6 +309,9 @@ fun AddRecipeScreen(onNavigate: (String ) -> Unit, recLib: RecipeLibrary, recRep
                                 }
                             }
                         }
+                    }
+                    if (quantityInputError) {
+                        Text("Please enter a whole number greater than 0")
                     }
 
                         OutlinedTextField(
