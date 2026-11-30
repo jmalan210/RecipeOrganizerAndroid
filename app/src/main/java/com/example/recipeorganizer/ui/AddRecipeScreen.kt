@@ -1,7 +1,5 @@
 package com.example.recipeorganizer.ui
 
-
-
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -38,6 +36,7 @@ import androidx.compose.material.icons.filled.Home
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.layout.size
+import androidx.compose.material3.OutlinedCard
 import com.example.recipeorganizer.data.RecipeLibrary
 import com.example.recipeorganizer.data.RecipeRepository
 import com.example.recipeorganizer.model.Ingredient
@@ -54,7 +53,12 @@ fun AddRecipeScreen(onNavigate: (String ) -> Unit, recLib: RecipeLibrary, recRep
     val title = remember(recipe?.id) { mutableStateOf(recipe?.title ?: "") }
     val description = remember(recipe?.id) { mutableStateOf(recipe?.description ?: "") }
     val servings = remember(recipe?.id) { mutableStateOf(recipe?.servings?.toString() ?: "") }
-    val totalTime = remember(recipe?.id) { mutableStateOf(recipe?.totalTime?.toString() ?: "") }
+    val hours = remember(recipe?.id) {
+        mutableStateOf(recipe?.totalTime?.let { (it / 60).toString() } ?: "")
+    }
+    val minutes = remember(recipe?.id) {
+        mutableStateOf(recipe?.totalTime?.let { (it % 60).toString() } ?: "")
+    }
     val ingredientName = remember { mutableStateOf("") }
     val ingredientQuantity = remember { mutableStateOf("") }
     val ingredientUnit = remember { mutableStateOf<String?>(null) }
@@ -96,7 +100,11 @@ fun AddRecipeScreen(onNavigate: (String ) -> Unit, recLib: RecipeLibrary, recRep
     }
     val editedInstruction = remember { mutableStateOf<Int?>(null) }
     val selectedTags: SnapshotStateList<Tag> =
-        remember(recipe?.id) { mutableStateListOf(*(recipe?.tags?.toTypedArray() ?: emptyArray<Tag>())) }
+        remember(recipe?.id) {
+            mutableStateListOf(
+                *(recipe?.tags?.toTypedArray() ?: emptyArray<Tag>())
+            )
+        }
     val errorMessage = remember { mutableStateOf("") }
     val recipeSaved = remember { mutableStateOf(false) }
     val recipeSaveFailed = remember { mutableStateOf(false) }
@@ -126,14 +134,22 @@ fun AddRecipeScreen(onNavigate: (String ) -> Unit, recLib: RecipeLibrary, recRep
     //checks various fields for validation before committing to Recipe
     fun fieldValidation(): Boolean {
         val convertedServings = servings.value.toIntOrNull()
-        val convertedTime = totalTime.value.toIntOrNull()
+        val convertedHours = hours.value.ifBlank { "0" }.toIntOrNull()
+        val convertedMinutes = minutes.value.ifBlank { "0" }.toIntOrNull()
         if (title.value.isBlank()) {
             return false
         }
         if (convertedServings == null || convertedServings <= 0) {
             return false
         }
-        if (convertedTime == null || convertedTime <= 0) {
+
+        if (convertedHours == null || convertedHours < 0) {
+            return false
+        }
+        if (convertedMinutes == null || convertedMinutes !in 0..59) {
+            return false
+        }
+        if (convertedHours == 0 && convertedMinutes == 0) {
             return false
         }
         if (ingredientList.isEmpty()) {
@@ -148,8 +164,10 @@ fun AddRecipeScreen(onNavigate: (String ) -> Unit, recLib: RecipeLibrary, recRep
 
     Column {
         Button(
-            onClick = { println("home clicked")
-                onNavigate("home") },
+            onClick = {
+                println("home clicked")
+                onNavigate("home")
+            },
             modifier = Modifier.padding(16.dp).align(Alignment.Start)
         ) {
             Icon(imageVector = Icons.Filled.Home, contentDescription = "Back to Main Page")
@@ -184,103 +202,141 @@ fun AddRecipeScreen(onNavigate: (String ) -> Unit, recLib: RecipeLibrary, recRep
                 maxLines = 5,
                 modifier = Modifier.fillMaxWidth()
             )
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+
+            OutlinedTextField(
+                servings.value,
+                onValueChange = { newServings -> servings.value = newServings },
+                label = { Text("Servings") },
+                singleLine = true,
+                modifier = Modifier.fillMaxWidth()
+            )
+
+            Text(errorMessage.value)
+
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 OutlinedTextField(
-                    servings.value,
-                    onValueChange = { newServings -> servings.value = newServings },
-                    label = { Text("Servings") },
-                    singleLine = true
+                    hours.value,
+                    onValueChange = { newHours -> hours.value = newHours },
+                    label = { Text("Hours") },
+                    singleLine = true,
+                    modifier = Modifier.weight(1F)
                 )
 
-                Text(errorMessage.value)
-
                 OutlinedTextField(
-                    totalTime.value,
-                    onValueChange = { newTotalTime -> totalTime.value = newTotalTime },
-                    label = { Text("Total Time (minutes)") },
-                    singleLine = true
+                    minutes.value,
+                    onValueChange = { newMinutes -> minutes.value = newMinutes },
+                    label = { Text("Minutes") },
+                    singleLine = true,
+                    modifier = Modifier.weight(1F)
                 )
             }
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
 
-
-                OutlinedTextField(
-                    ingredientQuantity.value,
-                    onValueChange = { newIngredientQuantity -> ingredientQuantity.value = newIngredientQuantity },
-                    label = { Text("Quantity") },
-                    singleLine = true,
-                    modifier = Modifier.weight(1.0F)
-                )
-
-                ExposedDropdownMenuBox(
-                    expanded = unitDropdownExpanded.value,
-                    onExpandedChange = { newUnitDropdownExpanded ->
-                        unitDropdownExpanded.value = newUnitDropdownExpanded
-                    },
-                    modifier = Modifier.weight(1.5F)
+            OutlinedCard(modifier = Modifier.fillMaxWidth()) {
+                Column(
+                    modifier = Modifier.padding(16.dp),
+                    verticalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
-                    OutlinedTextField(
-                        value = ingredientUnit.value ?: "",
-                        readOnly = true,
-                        onValueChange = {},
-                        label = { Text("Unit") },
-                        modifier = Modifier.menuAnchor(
-                            ExposedDropdownMenuAnchorType.PrimaryNotEditable,
-                            enabled = true
-                        ),
-                        trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(unitDropdownExpanded.value) })
-                    ExposedDropdownMenu(
-                        expanded = unitDropdownExpanded.value,
-                        onDismissRequest = { unitDropdownExpanded.value = false }) {
-                        unitList.forEach { unit ->
-                            DropdownMenuItem(text = { Text(unit) }, onClick = {
-                                ingredientUnit.value = unit
-                                unitDropdownExpanded.value = false
-                            })
 
+                    Row(
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+
+
+                        OutlinedTextField(
+                            ingredientQuantity.value,
+                            onValueChange = { newIngredientQuantity ->
+                                ingredientQuantity.value = newIngredientQuantity
+                            },
+                            label = { Text("Quantity") },
+                            singleLine = true,
+                            modifier = Modifier.weight(1.0F)
+                        )
+
+                        ExposedDropdownMenuBox(
+                            expanded = unitDropdownExpanded.value,
+                            onExpandedChange = { newUnitDropdownExpanded ->
+                                unitDropdownExpanded.value = newUnitDropdownExpanded
+                            },
+                            modifier = Modifier.weight(1.5F)
+                        ) {
+                            OutlinedTextField(
+                                value = ingredientUnit.value ?: "",
+                                readOnly = true,
+                                onValueChange = {},
+                                label = { Text("Unit") },
+                                modifier = Modifier.menuAnchor(
+                                    ExposedDropdownMenuAnchorType.PrimaryNotEditable,
+                                    enabled = true
+                                ),
+                                trailingIcon = {
+                                    ExposedDropdownMenuDefaults.TrailingIcon(
+                                        unitDropdownExpanded.value
+                                    )
+                                })
+                            ExposedDropdownMenu(
+                                expanded = unitDropdownExpanded.value,
+                                onDismissRequest = { unitDropdownExpanded.value = false }) {
+                                unitList.forEach { unit ->
+                                    DropdownMenuItem(text = { Text(unit) }, onClick = {
+                                        ingredientUnit.value = unit
+                                        unitDropdownExpanded.value = false
+                                    })
+
+                                }
+                            }
                         }
                     }
-                }
-                OutlinedTextField(
-                    ingredientName.value,
-                    onValueChange = { newIngredientName: String -> ingredientName.value = newIngredientName },
-                    label = { Text("IngredientName") },
-                    singleLine = true,
-                    modifier = Modifier.weight(3.0F)
 
-                )
-                Button(
-                    onClick = {
-                        if (editedIngredient.value == null) {
-                            addIngredient(ingredientName.value, ingredientQuantity.value, ingredientUnit.value)
-                        } else {
-                            ingredientList[editedIngredient.value!!] =
-                                Ingredient(
-                                    ingredientName.value,
-                                    ingredientQuantity.value.toDouble(),
-                                    ingredientUnit.value
-                                )
-                            editedIngredient.value = null
-                            ingredientName.value = ""
-                            ingredientQuantity.value = ""
-                            ingredientUnit.value = null
+                        OutlinedTextField(
+
+                            ingredientName.value,
+                            onValueChange = { newIngredientName: String ->
+                                ingredientName.value = newIngredientName
+                            },
+                            label = { Text("IngredientName") },
+                            singleLine = true,
+                            modifier = Modifier.fillMaxWidth()
+
+
+                            )
+                        Button(
+                            onClick = {
+                                if (editedIngredient.value == null) {
+                                    addIngredient(
+                                        ingredientName.value,
+                                        ingredientQuantity.value,
+                                        ingredientUnit.value
+                                    )
+                                } else {
+                                    ingredientList[editedIngredient.value!!] =
+                                        Ingredient(
+                                            ingredientName.value,
+                                            ingredientQuantity.value.toDouble(),
+                                            ingredientUnit.value
+                                        )
+                                    editedIngredient.value = null
+                                    ingredientName.value = ""
+                                    ingredientQuantity.value = ""
+                                    ingredientUnit.value = null
+                                }
+                            },
+                            modifier = Modifier.fillMaxWidth())
+
+
+                             {
+                            Text(
+                                "Add Ingredient"
+                            )
+
                         }
-                    },
-                    modifier = Modifier.size(48.dp), contentPadding = PaddingValues(1.dp),
-                    shape = CircleShape
-                ) {
-                    Icon(
-                        modifier = Modifier.size(24.dp),
-                        imageVector = Icons.Filled.Add,
-                        contentDescription = "Add Ingredient"
-                    )
+
                 }
             }
-
-
             ingredientList.forEachIndexed { index, ingredient ->
                 Row(
-                    modifier = Modifier.fillMaxWidth().border(1.dp, MaterialTheme.colorScheme.outlineVariant)
+                    modifier = Modifier.fillMaxWidth()
+                        .border(1.dp, MaterialTheme.colorScheme.outlineVariant)
                         .padding(8.dp),
                     horizontalArrangement = Arrangement.SpaceBetween,
                     verticalAlignment = Alignment.CenterVertically
@@ -305,12 +361,17 @@ fun AddRecipeScreen(onNavigate: (String ) -> Unit, recLib: RecipeLibrary, recRep
                                 contentDescription = "Delete Ingredient"
                             )
                         }
-                        Button(onClick = {
-                            editedIngredient.value = index
-                            ingredientName.value = ingredient.name
-                            ingredientUnit.value = ingredient.unit
-                            ingredientQuantity.value = ingredient.quantity.toString()
-                        }, modifier = Modifier.size(48.dp), contentPadding = PaddingValues(1.dp), shape = CircleShape) {
+                        Button(
+                            onClick = {
+                                editedIngredient.value = index
+                                ingredientName.value = ingredient.name
+                                ingredientUnit.value = ingredient.unit
+                                ingredientQuantity.value = ingredient.quantity.toString()
+                            },
+                            modifier = Modifier.size(48.dp),
+                            contentPadding = PaddingValues(1.dp),
+                            shape = CircleShape
+                        ) {
                             Icon(
                                 modifier = Modifier.size(24.dp),
                                 imageVector = Icons.Filled.Edit,
@@ -320,7 +381,10 @@ fun AddRecipeScreen(onNavigate: (String ) -> Unit, recLib: RecipeLibrary, recRep
                     }
                 }
             }
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+            Row(
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
                 OutlinedTextField(
                     instruction.value,
                     onValueChange = { newInstruction -> instruction.value = newInstruction },
@@ -334,11 +398,15 @@ fun AddRecipeScreen(onNavigate: (String ) -> Unit, recLib: RecipeLibrary, recRep
                         if (editedInstruction.value == null) {
                             addInstruction(instruction.value)
                         } else {
-                            instructionList[editedInstruction.value!!] = Instruction(instruction.value)
+                            instructionList[editedInstruction.value!!] =
+                                Instruction(instruction.value)
                             editedInstruction.value = null
                             instruction.value = ""
                         }
-                    }, modifier = Modifier.size(48.dp), contentPadding = PaddingValues(0.dp), shape = CircleShape
+                    },
+                    modifier = Modifier.size(48.dp),
+                    contentPadding = PaddingValues(0.dp),
+                    shape = CircleShape
                 ) {
                     Icon(
                         modifier = Modifier.size(24.dp),
@@ -350,7 +418,8 @@ fun AddRecipeScreen(onNavigate: (String ) -> Unit, recLib: RecipeLibrary, recRep
 
             instructionList.forEachIndexed { index, instructionStep ->
                 Row(
-                    modifier = Modifier.fillMaxWidth().border(1.dp, MaterialTheme.colorScheme.outlineVariant)
+                    modifier = Modifier.fillMaxWidth()
+                        .border(1.dp, MaterialTheme.colorScheme.outlineVariant)
                         .padding(8.dp),
                     horizontalArrangement = Arrangement.SpaceBetween,
                     verticalAlignment = Alignment.CenterVertically
@@ -399,16 +468,20 @@ fun AddRecipeScreen(onNavigate: (String ) -> Unit, recLib: RecipeLibrary, recRep
                 }
             }
             Text("Categories")
-            FlowRow(modifier = Modifier.border(1.dp, MaterialTheme.colorScheme.outline).padding(12.dp)) {
+            FlowRow(
+                modifier = Modifier.border(1.dp, MaterialTheme.colorScheme.outline).padding(12.dp)
+            ) {
                 tagList.forEach { tag ->
                     Row(verticalAlignment = Alignment.CenterVertically) {
-                        Checkbox(checked = selectedTags.contains(tag), onCheckedChange = { isChecked ->
-                            if (isChecked) {
-                                selectedTags.add(tag)
-                            } else {
-                                selectedTags.remove(tag)
-                            }
-                        })
+                        Checkbox(
+                            checked = selectedTags.contains(tag),
+                            onCheckedChange = { isChecked ->
+                                if (isChecked) {
+                                    selectedTags.add(tag)
+                                } else {
+                                    selectedTags.remove(tag)
+                                }
+                            })
                         Text(tag.name)
 
                     }
@@ -417,7 +490,9 @@ fun AddRecipeScreen(onNavigate: (String ) -> Unit, recLib: RecipeLibrary, recRep
             Button(onClick = {
                 if (fieldValidation()) {
                     val convertedServings = servings.value.toIntOrNull()
-                    val convertedTime = totalTime.value.toIntOrNull()
+                    val convertedHours = hours.value.ifBlank { "0" }.toIntOrNull()
+                    val convertedMinutes = minutes.value.ifBlank { "0" }.toIntOrNull()
+                    val convertedTime = (convertedHours!! * 60) + convertedMinutes!!
                     var savedId: String?
                     //logic to add new recipe
                     if (recipe == null) {
@@ -425,7 +500,7 @@ fun AddRecipeScreen(onNavigate: (String ) -> Unit, recLib: RecipeLibrary, recRep
                             title.value,
                             convertedServings!!,
                             description.value,
-                            convertedTime!!,
+                            convertedTime,
                             ingredientList.toMutableList(),
                             instructionList.toMutableList(),
                             selectedTags.toMutableList()
@@ -434,20 +509,14 @@ fun AddRecipeScreen(onNavigate: (String ) -> Unit, recLib: RecipeLibrary, recRep
                         savedId = recipe.id
                         recipeSaved.value = true
                         recipeSaveFailed.value = false
-                        title.value = ""
-                        servings.value = ""
-                        description.value = ""
-                        totalTime.value = ""
-                        ingredientList.clear()
-                        instructionList.clear()
-                        selectedTags.clear()
+
                     }
                     //logic to edit existing recipe
                     else {
                         recipe.title = title.value
                         recipe.description = description.value
                         recipe.servings = convertedServings!!
-                        recipe.totalTime = convertedTime!!
+                        recipe.totalTime = convertedTime
                         recipe.ingredients = ingredientList.toMutableList()
                         recipe.instructions = instructionList.toMutableList()
                         recipe.tags = selectedTags.toMutableList()
@@ -487,5 +556,6 @@ fun AddRecipeScreen(onNavigate: (String ) -> Unit, recLib: RecipeLibrary, recRep
 
         }
 
-    }}
+    }
+}
 

@@ -3,6 +3,7 @@ package com.example.recipeorganizer.data
 import android.content.Context
 import com.example.recipeorganizer.model.Recipe
 import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.JsonBuilder
 import java.io.File
 
 
@@ -11,7 +12,8 @@ class RecipeRepository(val lib:RecipeLibrary, private val context: Context) {
     //converts library to JSON
     fun libToJson(): String {
         val library = lib.returnAllRecipes()
-        val jsonString = Json.encodeToString(library)
+        val json = Json{prettyPrint = true}
+        val jsonString = json.encodeToString(library)
         return jsonString
     }
 
