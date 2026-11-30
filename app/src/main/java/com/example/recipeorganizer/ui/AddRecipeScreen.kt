@@ -38,7 +38,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.material3.OutlinedCard
-import androidx.core.text.isDigitsOnly
 import com.example.recipeorganizer.data.RecipeLibrary
 import com.example.recipeorganizer.data.RecipeRepository
 import com.example.recipeorganizer.model.Ingredient
