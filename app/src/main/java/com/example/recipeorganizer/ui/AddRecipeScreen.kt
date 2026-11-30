@@ -37,6 +37,9 @@ import androidx.compose.material.icons.filled.Add
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.layout.size
 import androidx.compose.material3.OutlinedCard
+import androidx.compose.ui.draw.blur
+import androidx.compose.ui.draw.scale
+import androidx.compose.ui.focus.focusModifier
 import com.example.recipeorganizer.data.RecipeLibrary
 import com.example.recipeorganizer.data.RecipeRepository
 import com.example.recipeorganizer.model.Ingredient
@@ -211,7 +214,9 @@ fun AddRecipeScreen(onNavigate: (String ) -> Unit, recLib: RecipeLibrary, recRep
                 modifier = Modifier.fillMaxWidth()
             )
 
-            Text(errorMessage.value)
+            if (errorMessage.value.isNotBlank()) {
+                Text(errorMessage.value)
+            }
 
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 OutlinedTextField(
@@ -381,38 +386,35 @@ fun AddRecipeScreen(onNavigate: (String ) -> Unit, recLib: RecipeLibrary, recRep
                     }
                 }
             }
-            Row(
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                OutlinedTextField(
-                    instruction.value,
-                    onValueChange = { newInstruction -> instruction.value = newInstruction },
-                    label = { Text("Instructions (can add multiple steps)") },
-                    maxLines = 5,
-                    modifier = Modifier.weight(5.0F)
-                )
+            OutlinedCard(
+                modifier = Modifier.fillMaxWidth(),
 
-                Button(
-                    onClick = {
-                        if (editedInstruction.value == null) {
-                            addInstruction(instruction.value)
-                        } else {
-                            instructionList[editedInstruction.value!!] =
-                                Instruction(instruction.value)
-                            editedInstruction.value = null
-                            instruction.value = ""
-                        }
-                    },
-                    modifier = Modifier.size(48.dp),
-                    contentPadding = PaddingValues(0.dp),
-                    shape = CircleShape
-                ) {
-                    Icon(
-                        modifier = Modifier.size(24.dp),
-                        imageVector = Icons.Filled.Add,
-                        contentDescription = "Add Instruction"
+            )
+            {
+                Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    OutlinedTextField(
+                        instruction.value,
+                        onValueChange = { newInstruction -> instruction.value = newInstruction },
+                        label = { Text("Instructions (can add multiple steps)") },
+                        maxLines = 5,
+                        modifier = Modifier.fillMaxWidth()
                     )
+
+                    Button(
+                        onClick = {
+                            if (editedInstruction.value == null) {
+                                addInstruction(instruction.value)
+                            } else {
+                                instructionList[editedInstruction.value!!] =
+                                    Instruction(instruction.value)
+                                editedInstruction.value = null
+                                instruction.value = ""
+                            }
+                        },
+                        modifier = Modifier.fillMaxWidth()
+                    ) {
+                        Text("Add Instruction")
+                    }
                 }
             }
 
@@ -531,7 +533,9 @@ fun AddRecipeScreen(onNavigate: (String ) -> Unit, recLib: RecipeLibrary, recRep
                     println("Validation failed")
                     recipeSaveFailed.value = true
                 }
-            })
+            },
+                modifier = Modifier.fillMaxWidth()
+            )
             {
                 Text(
                     if (recipe == null) {
