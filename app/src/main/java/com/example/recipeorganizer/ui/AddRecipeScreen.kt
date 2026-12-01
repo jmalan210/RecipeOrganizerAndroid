@@ -141,11 +141,15 @@ fun AddRecipeScreen(onNavigate: (String ) -> Unit, recLib: RecipeLibrary, recRep
         } else null
     }
     //adds an ingredient to ingredientList and resets field values to empty
-    fun addIngredient(name: String, quantity: String, unit: String?, fraction: String) { val combinedQuantity = convertIngredientQuantity(quantity, fraction )
+    fun addIngredient(name: String, quantity: String, unit: String?, fraction: String) {
+
+        val combinedQuantity = convertIngredientQuantity(quantity, fraction )
+        val validUnit = unitSearchText.value.isBlank() || unitSearchText.value == unit
 
 
-            if (combinedQuantity != null && name.isNotBlank()) {
-                val ingredient = Ingredient(name, combinedQuantity, unit)
+            if (combinedQuantity != null && name.isNotBlank() && validUnit) {
+                val finalUnit = if(unitSearchText.value.isBlank()){null} else {unit}
+                val ingredient = Ingredient(name, combinedQuantity, finalUnit)
                 ingredientList.add(ingredient)
                 ingredientName.value = ""
                 ingredientQuantity.value = ""
@@ -296,6 +300,7 @@ fun AddRecipeScreen(onNavigate: (String ) -> Unit, recLib: RecipeLibrary, recRep
 
                     val convertedQuantityInput = ingredientQuantity.value.ifBlank{"0"}.toIntOrNull()
                     val quantityInputError = ingredientQuantity.value.isNotBlank() && (convertedQuantityInput == null || convertedQuantityInput < 0)
+                    val unitInputError = unitSearchText.value.isNotBlank() && unitSearchText.value != ingredientUnit.value
                     Row(
                         horizontalArrangement = Arrangement.spacedBy(8.dp),
                         verticalAlignment = Alignment.CenterVertically
@@ -366,6 +371,7 @@ fun AddRecipeScreen(onNavigate: (String ) -> Unit, recLib: RecipeLibrary, recRep
                                 value = unitSearchText.value,
                                 readOnly = false,
                                 singleLine = true,
+                                isError = unitInputError,
                                 onValueChange = {
                                     unitSearchText.value = it
                                     unitDropdownExpanded.value = true
@@ -396,7 +402,8 @@ fun AddRecipeScreen(onNavigate: (String ) -> Unit, recLib: RecipeLibrary, recRep
                                                 ignoreCase = true)
 
                                     }
-                                filteredUnits.forEach { unit ->
+                                val displayedUnits = if(filteredUnits.isEmpty()){unitList} else {filteredUnits}
+                                displayedUnits.forEach { unit ->
                                     DropdownMenuItem(text = { Text(unit) }, onClick = {
                                         ingredientUnit.value = unit
                                         unitSearchText.value = unit
@@ -407,7 +414,10 @@ fun AddRecipeScreen(onNavigate: (String ) -> Unit, recLib: RecipeLibrary, recRep
                         }
                     }
                     if (quantityInputError) {
-                        Text("Please enter a whole number of 0 or greater")
+                        Text("Please enter a whole number of 0 or greater", color =MaterialTheme.colorScheme.error)
+                    }
+                    if (unitInputError) {
+                        Text("Please select a unit from the list", color =MaterialTheme.colorScheme.error)
                     }
 
                         OutlinedTextField(
@@ -436,17 +446,20 @@ fun AddRecipeScreen(onNavigate: (String ) -> Unit, recLib: RecipeLibrary, recRep
                                         ingredientQuantity.value,
                                         ingredientFraction.value
                                     )
-                                    if (combinedQuantity != null && ingredientName.value.isNotBlank()) {
+                                    val validUnit = unitSearchText.value.isBlank() || unitSearchText.value == ingredientUnit.value
+                                    if (combinedQuantity != null && ingredientName.value.isNotBlank() && validUnit) {
+                                        val finalUnit = if(unitSearchText.value.isBlank()){null} else{ingredientUnit.value}
                                         ingredientList[editedIngredient.value!!] =
                                             Ingredient(
                                                 ingredientName.value,
                                                 combinedQuantity,
-                                                ingredientUnit.value
+                                                finalUnit
                                             )
                                         editedIngredient.value = null
                                         ingredientName.value = ""
                                         ingredientQuantity.value = ""
                                         ingredientUnit.value = null
+                                        unitSearchText.value = ""
                                         ingredientFraction.value = "None"
                                     }
                                 }
@@ -497,6 +510,7 @@ fun AddRecipeScreen(onNavigate: (String ) -> Unit, recLib: RecipeLibrary, recRep
                                 editedIngredient.value = index
                                 ingredientName.value = ingredient.name
                                 ingredientUnit.value = ingredient.unit
+                                unitSearchText.value = ingredient.unit?: ""
                                 val wholeQuantity = ingredient.quantity.toInt()
                                 val fractionalQuantity = ingredient.quantity - wholeQuantity
                                 val roundedFraction  = round(fractionalQuantity * 1000) / 1000
