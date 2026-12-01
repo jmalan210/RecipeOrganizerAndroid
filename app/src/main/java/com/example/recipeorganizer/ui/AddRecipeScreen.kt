@@ -5,6 +5,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.border
+import androidx.compose.foundation.gestures.detectDragGesturesAfterLongPress
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -38,6 +39,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.material3.OutlinedCard
+import androidx.compose.ui.input.pointer.pointerInput
 import com.example.recipeorganizer.data.RecipeLibrary
 import com.example.recipeorganizer.data.RecipeRepository
 import com.example.recipeorganizer.model.Ingredient
@@ -46,6 +48,14 @@ import com.example.recipeorganizer.model.Recipe
 import com.example.recipeorganizer.model.Tag
 import com.example.recipeorganizer.model.tagList
 import kotlin.math.round
+import androidx.compose.foundation.gestures.detectDragGesturesAfterLongPress
+import androidx.compose.foundation.layout.offset
+import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.unit.IntOffset
+import androidx.compose.ui.unit.IntSize
+import kotlin.math.roundToInt
 
 
 //Handles the screen to add and edit a recipe
@@ -477,11 +487,26 @@ fun AddRecipeScreen(onNavigate: (String ) -> Unit, recLib: RecipeLibrary, recRep
                 }
             }
             ingredientList.forEachIndexed { index, ingredient ->
+                val dragOffsetY = remember(ingredient) { mutableFloatStateOf(0f) }
+                val rowHeight = remember(ingredient){mutableIntStateOf(0) }
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
+                        .onSizeChanged{size -> rowHeight.intValue = size.height}
+                        .offset {IntOffset(0,dragOffsetY.floatValue.roundToInt())}
+                        .pointerInput(ingredient) { detectDragGesturesAfterLongPress(onDrag = { change, dragAmount -> dragOffsetY.floatValue += dragAmount.y}, onDragEnd = {
+                            val threshold = rowHeight.intValue / 2f
+                            if(threshold < dragOffsetY.floatValue && index < ingredientList.lastIndex) {
+                                val movedIngredient = ingredientList.removeAt(index)
+                                ingredientList.add(index + 1, movedIngredient)
+                            } else if(-threshold > dragOffsetY.floatValue && index > 0) {
+                                val movedIngredient = ingredientList.removeAt(index)
+                                ingredientList.add(index -1, movedIngredient)
+                            }
+                            dragOffsetY.floatValue = 0f})}
                         .border(1.dp, MaterialTheme.colorScheme.outlineVariant)
                         .padding(8.dp),
+
                     horizontalArrangement = Arrangement.SpaceBetween,
                     verticalAlignment = Alignment.CenterVertically
                 ) {
