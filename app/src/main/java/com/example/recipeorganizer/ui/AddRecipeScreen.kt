@@ -68,6 +68,7 @@ fun AddRecipeScreen(onNavigate: (String ) -> Unit, recLib: RecipeLibrary, recRep
     val fractionDropdownExpanded = remember{mutableStateOf(false)}
     val ingredientUnit = remember { mutableStateOf<String?>(null) }
     val unitDropdownExpanded = remember { mutableStateOf(false) }
+    val unitSearchText = remember { mutableStateOf("")}
     val unitList: List<String> = listOf(
         "Cup",
         "Tablespoon",
@@ -150,6 +151,7 @@ fun AddRecipeScreen(onNavigate: (String ) -> Unit, recLib: RecipeLibrary, recRep
                 ingredientQuantity.value = ""
                 ingredientUnit.value = null
                 ingredientFraction.value = "None"
+                unitSearchText.value = ""
             }
         }
 
@@ -200,14 +202,19 @@ fun AddRecipeScreen(onNavigate: (String ) -> Unit, recLib: RecipeLibrary, recRep
                 println("home clicked")
                 onNavigate("home")
             },
-            modifier = Modifier.padding(16.dp).align(Alignment.Start)
+            modifier = Modifier
+                .padding(16.dp)
+                .align(Alignment.Start)
         ) {
             Icon(imageVector = Icons.Filled.Home, contentDescription = "Back to Main Page")
 
         }
 
         Column(
-            modifier = Modifier.padding(16.dp).fillMaxWidth().verticalScroll(rememberScrollState()),
+            modifier = Modifier
+                .padding(16.dp)
+                .fillMaxWidth()
+                .verticalScroll(rememberScrollState()),
             verticalArrangement = Arrangement.spacedBy(16.dp),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
@@ -300,38 +307,50 @@ fun AddRecipeScreen(onNavigate: (String ) -> Unit, recLib: RecipeLibrary, recRep
                             onValueChange = { newIngredientQuantity ->
                                 ingredientQuantity.value = newIngredientQuantity
                             },
-                            label = { Text("Quantity") },
+                            label = { Text("Qty") },
                             singleLine = true,
-                            modifier = Modifier.weight(1.0F),
+                            modifier = Modifier.weight(0.7F),
                             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                             isError = quantityInputError,
 
 
-                        )
-                        ExposedDropdownMenuBox(expanded = fractionDropdownExpanded.value, onExpandedChange = {newFractionDropdownExpanded -> fractionDropdownExpanded.value = newFractionDropdownExpanded },
-                            modifier = Modifier.weight(1F)) {
+                            )
+                        ExposedDropdownMenuBox(
+                            expanded = fractionDropdownExpanded.value,
+                            onExpandedChange = { newFractionDropdownExpanded ->
+                                fractionDropdownExpanded.value = newFractionDropdownExpanded
+                            },
+                            modifier = Modifier.weight(1.3F)
+                        ) {
                             OutlinedTextField(
                                 value = ingredientFraction.value,
                                 readOnly = true,
+                                singleLine = true,
                                 onValueChange = {},
-                                label = {Text("Fraction")},
+                                label = { Text("Fraction") },
                                 trailingIcon = {
                                     ExposedDropdownMenuDefaults.TrailingIcon(
                                         expanded = fractionDropdownExpanded.value
                                     )
                                 },
-                                modifier = Modifier.menuAnchor(type = ExposedDropdownMenuAnchorType.PrimaryNotEditable, enabled = true)
+                                modifier = Modifier.menuAnchor(
+                                    type = ExposedDropdownMenuAnchorType.PrimaryNotEditable,
+                                    enabled = true
+                                )
 
                             )
 
                             ExposedDropdownMenu(
                                 expanded = fractionDropdownExpanded.value,
-                                onDismissRequest = {fractionDropdownExpanded.value = false}
+                                onDismissRequest = { fractionDropdownExpanded.value = false }
                             ) {
                                 fractionList.forEach { fraction ->
-                                    DropdownMenuItem(text = {Text(fraction)},
-                                        onClick = {ingredientFraction.value = fraction
-                                            fractionDropdownExpanded.value = false})
+                                    DropdownMenuItem(
+                                        text = { Text(fraction) },
+                                        onClick = {
+                                            ingredientFraction.value = fraction
+                                            fractionDropdownExpanded.value = false
+                                        })
                                 }
                             }
                         }
@@ -341,15 +360,19 @@ fun AddRecipeScreen(onNavigate: (String ) -> Unit, recLib: RecipeLibrary, recRep
                             onExpandedChange = { newUnitDropdownExpanded ->
                                 unitDropdownExpanded.value = newUnitDropdownExpanded
                             },
-                            modifier = Modifier.weight(1.0F)
+                            modifier = Modifier.weight(2.0F)
                         ) {
                             OutlinedTextField(
-                                value = ingredientUnit.value ?: "",
-                                readOnly = true,
-                                onValueChange = {},
+                                value = unitSearchText.value,
+                                readOnly = false,
+                                singleLine = true,
+                                onValueChange = {
+                                    unitSearchText.value = it
+                                    unitDropdownExpanded.value = true
+                                },
                                 label = { Text("Unit") },
                                 modifier = Modifier.menuAnchor(
-                                    ExposedDropdownMenuAnchorType.PrimaryNotEditable,
+                                    ExposedDropdownMenuAnchorType.PrimaryEditable,
                                     enabled = true
                                 ),
                                 trailingIcon = {
@@ -360,12 +383,25 @@ fun AddRecipeScreen(onNavigate: (String ) -> Unit, recLib: RecipeLibrary, recRep
                             ExposedDropdownMenu(
                                 expanded = unitDropdownExpanded.value,
                                 onDismissRequest = { unitDropdownExpanded.value = false }) {
-                                unitList.forEach { unit ->
+                                val filteredUnits =
+                                    if (unitSearchText.value == ingredientUnit.value) {
+                                        unitList
+
+                                        }
+
+                                        else
+                                        unitList.filter {
+                                            it.contains(
+                                                unitSearchText.value,
+                                                ignoreCase = true)
+
+                                    }
+                                filteredUnits.forEach { unit ->
                                     DropdownMenuItem(text = { Text(unit) }, onClick = {
                                         ingredientUnit.value = unit
+                                        unitSearchText.value = unit
                                         unitDropdownExpanded.value = false
                                     })
-
                                 }
                             }
                         }
@@ -429,7 +465,8 @@ fun AddRecipeScreen(onNavigate: (String ) -> Unit, recLib: RecipeLibrary, recRep
             }
             ingredientList.forEachIndexed { index, ingredient ->
                 Row(
-                    modifier = Modifier.fillMaxWidth()
+                    modifier = Modifier
+                        .fillMaxWidth()
                         .border(1.dp, MaterialTheme.colorScheme.outlineVariant)
                         .padding(8.dp),
                     horizontalArrangement = Arrangement.SpaceBetween,
@@ -529,7 +566,8 @@ fun AddRecipeScreen(onNavigate: (String ) -> Unit, recLib: RecipeLibrary, recRep
 
             instructionList.forEachIndexed { index, instructionStep ->
                 Row(
-                    modifier = Modifier.fillMaxWidth()
+                    modifier = Modifier
+                        .fillMaxWidth()
                         .border(1.dp, MaterialTheme.colorScheme.outlineVariant)
                         .padding(8.dp),
                     horizontalArrangement = Arrangement.SpaceBetween,
@@ -580,7 +618,9 @@ fun AddRecipeScreen(onNavigate: (String ) -> Unit, recLib: RecipeLibrary, recRep
             }
             Text("Categories")
             FlowRow(
-                modifier = Modifier.border(1.dp, MaterialTheme.colorScheme.outline).padding(12.dp)
+                modifier = Modifier
+                    .border(1.dp, MaterialTheme.colorScheme.outline)
+                    .padding(12.dp)
             ) {
                 tagList.forEach { tag ->
                     Row(verticalAlignment = Alignment.CenterVertically) {
