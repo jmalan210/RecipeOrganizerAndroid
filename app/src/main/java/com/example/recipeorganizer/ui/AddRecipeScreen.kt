@@ -45,7 +45,6 @@ import com.example.recipeorganizer.model.Instruction
 import com.example.recipeorganizer.model.Recipe
 import com.example.recipeorganizer.model.Tag
 import com.example.recipeorganizer.model.tagList
-import java.util.Queue
 import kotlin.math.round
 
 
@@ -64,7 +63,7 @@ fun AddRecipeScreen(onNavigate: (String ) -> Unit, recLib: RecipeLibrary, recRep
     }
     val ingredientName = remember { mutableStateOf("") }
     val ingredientQuantity = remember { mutableStateOf("") }
-    val fractionList = listOf<String>("None", "1/8", "1/4", "1/3", "3/8", "1/2", "5/8", "2/3", "3/4", "7/8")
+    val fractionList = listOf("None", "1/8", "1/4", "1/3", "3/8", "1/2", "5/8", "2/3", "3/4", "7/8")
     val ingredientFraction = remember { mutableStateOf("None") }
     val fractionDropdownExpanded = remember{mutableStateOf(false)}
     val ingredientUnit = remember { mutableStateOf<String?>(null) }
@@ -132,17 +131,16 @@ fun AddRecipeScreen(onNavigate: (String ) -> Unit, recLib: RecipeLibrary, recRep
                 "7/8" -> 0.875
                 else -> null
             }
-        if (convertedQuantity != null && convertedQuantity >= 0 && convertedFraction != null) {
+        return if (convertedQuantity != null && convertedQuantity >= 0 && convertedFraction != null) {
             val combinedQuantity = convertedQuantity + convertedFraction
             if (combinedQuantity > 0) {
-                return combinedQuantity
-            } else return null
+                 combinedQuantity
+            } else  null
 
-        } else return null
+        } else null
     }
     //adds an ingredient to ingredientList and resets field values to empty
-    fun addIngredient(name: String, quantity: String, unit: String?, fraction: String) {
-        val combinedQuantity = convertIngredientQuantity(quantity, fraction )
+    fun addIngredient(name: String, quantity: String, unit: String?, fraction: String) { val combinedQuantity = convertIngredientQuantity(quantity, fraction )
 
 
             if (combinedQuantity != null && name.isNotBlank()) {
@@ -438,7 +436,7 @@ fun AddRecipeScreen(onNavigate: (String ) -> Unit, recLib: RecipeLibrary, recRep
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Text(
-                        "${ingredient.quantity} ${
+                        "${formatQuantity(ingredient.quantity)} ${
                             if (ingredient.unit == "None" || ingredient.unit == null) {
                                 ""
                             } else (ingredient.unit + " ")

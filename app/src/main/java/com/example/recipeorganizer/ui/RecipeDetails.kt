@@ -29,7 +29,7 @@ import com.example.recipeorganizer.model.Recipe
 //a function to display all the recipe information. Put in a central location because it is used more than once.
 @Composable
 fun RecipeDetails(recipe: Recipe, onEditRecipe: (Recipe) -> Unit, onDeleteRecipe: (Recipe) -> Unit) {
-    var showDeleteDialog = remember{ mutableStateOf(false) }
+    val showDeleteDialog = remember{ mutableStateOf(false) }
     Text(recipe.description)
 
     Text(buildAnnotatedString { withStyle(SpanStyle(fontWeight = FontWeight.Bold)){append("Servings: ")}
@@ -40,7 +40,7 @@ fun RecipeDetails(recipe: Recipe, onEditRecipe: (Recipe) -> Unit, onDeleteRecipe
     })
     Text("Ingredients:", fontWeight = FontWeight.Bold)
     recipe.ingredients.forEach { ingredient ->
-        Text("${ingredient.quantity} ${if (ingredient.unit == "None" || ingredient.unit == null){""} else (ingredient.unit + " ")}${ingredient.name}")
+        Text("${formatQuantity(ingredient.quantity)} ${if (ingredient.unit == "None" || ingredient.unit == null){""} else (ingredient.unit + " ")}${ingredient.name}")
     }
     Text("Instructions:", fontWeight = FontWeight.Bold)
     recipe.instructions.forEach { instruction ->
