@@ -116,8 +116,12 @@ fun SearchScreen(onNavigate: (String) -> Unit, recLib: RecipeLibrary, recRepo: R
                 }}) {
                 Text("Search")
             }
+            val groupedResults = searchResults.sortedBy {it.title.lowercase()}.groupBy { it.title.first().uppercaseChar()  }
+            groupedResults.forEach { (letter, recipes) ->
+                Text(letter.toString(), style =MaterialTheme.typography.headlineSmall,fontWeight =FontWeight.Bold,
+                    modifier =Modifier.padding(16.dp, 8.dp), color = MaterialTheme.colorScheme.primary)
 
-            searchResults.forEach { recipe ->
+            recipes.forEach { recipe ->
                 Card(Modifier.fillMaxWidth().padding(10.dp).clickable{
                     if (selectedRecipe.value?.id == recipe.id) {selectedRecipe.value = null}
                     else {selectedRecipe.value = recipe}}){ Text(recipe.title, modifier = Modifier.padding(10.dp), fontWeight = FontWeight.Bold)}
@@ -138,7 +142,7 @@ fun SearchScreen(onNavigate: (String) -> Unit, recLib: RecipeLibrary, recRepo: R
                 }
             }
         }
-
+}
 
 
     }}

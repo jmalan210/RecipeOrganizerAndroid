@@ -38,6 +38,8 @@ fun RecipeListScreen(onNavigate: (String) -> Unit, recLib: RecipeLibrary, recRep
     val selectedRecipe: MutableState<Recipe?> = remember(savedRecipeId) { mutableStateOf(savedRecipeId?.let{recLib.findRecipeById(it)}) }
     val listState = rememberLazyListState()
     val savedRecipeIndex= recipeList.indexOfFirst{it.id ==savedRecipeId}
+
+    //scrolls to selected recipe, accounts for alphabetical grouping headings
     LaunchedEffect(savedRecipeId) {
         if (savedRecipeIndex != -1) {
             val savedRecipeLetter = recipeList[savedRecipeIndex].title.first().uppercaseChar()
