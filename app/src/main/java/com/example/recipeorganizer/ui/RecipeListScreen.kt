@@ -34,12 +34,15 @@ import com.example.recipeorganizer.model.Recipe
 fun RecipeListScreen(onNavigate: (String) -> Unit, recLib: RecipeLibrary, recRepo: RecipeRepository, onEditRecipe: (Recipe) -> Unit, savedRecipeId: String? = null) {
 
     val recipeList = recLib.returnAllRecipes().sortedBy{recipe-> recipe.title.lowercase()}
+    val groupedRecipes = recipeList.groupBy { it.title.first().uppercaseChar()  }
     val selectedRecipe: MutableState<Recipe?> = remember(savedRecipeId) { mutableStateOf(savedRecipeId?.let{recLib.findRecipeById(it)}) }
     val listState = rememberLazyListState()
     val savedRecipeIndex= recipeList.indexOfFirst{it.id ==savedRecipeId}
     LaunchedEffect(savedRecipeId) {
         if (savedRecipeIndex != -1) {
-            listState.animateScrollToItem(savedRecipeIndex + 1)
+            val savedRecipeLetter = recipeList[savedRecipeIndex].title.first().uppercaseChar()
+            val headingCount = groupedRecipes.keys.count() {it <= savedRecipeLetter}
+            listState.animateScrollToItem(savedRecipeIndex + 1 + headingCount)
         }}
     Column {
         Button(onClick = { onNavigate("home") },
@@ -58,37 +61,50 @@ fun RecipeListScreen(onNavigate: (String) -> Unit, recLib: RecipeLibrary, recRep
 
             item { Text("All Recipes", Modifier.fillMaxWidth(),style = MaterialTheme.typography.headlineLarge, textAlign = TextAlign.Center ) }
 
-
-            items(recipeList) { recipe ->
-                val currentRecipe = selectedRecipe.value
-                Card(
-                    modifier = Modifier
-                        .padding(10.dp)
-                        .fillMaxWidth()
-                        .clickable{
-                            if (currentRecipe != null && currentRecipe.id == recipe.id) {
-                                selectedRecipe.value = null
-                            } else {
-                                selectedRecipe.value = recipe
-                            }}) {
-
-                    Text(recipe.title, fontWeight = FontWeight.Bold, modifier = Modifier.padding(10.dp) )
-
+            groupedRecipes.forEach { (letter, recipes) ->
+                item {
+                    Text(letter.toString(), style =MaterialTheme.typography.headlineSmall,fontWeight =FontWeight.Bold,
+                        modifier =Modifier.padding(16.dp, 8.dp), color = MaterialTheme.colorScheme.primary)
                 }
-                val recipeValue = selectedRecipe.value
-                if (recipeValue != null && recipe.id == recipeValue.id) {
-                    Card(modifier = Modifier.fillMaxWidth().padding(8.dp)) {
-                        Column(modifier = Modifier.padding(16.dp)) {
-                            RecipeDetails(recipeValue, onEditRecipe, onDeleteRecipe =
-                                {recLib.removeRecipe(it.id)
-                                recRepo.saveLibrary()
-                                selectedRecipe.value = null})
 
+                items(recipes) { recipe ->
+                    val currentRecipe = selectedRecipe.value
+                    Card(
+                        modifier = Modifier
+                            .padding(10.dp)
+                            .fillMaxWidth()
+                            .clickable {
+                                if (currentRecipe != null && currentRecipe.id == recipe.id) {
+                                    selectedRecipe.value = null
+                                } else {
+                                    selectedRecipe.value = recipe
+                                }
+                            }) {
+
+                        Text(
+                            recipe.title,
+                            fontWeight = FontWeight.Bold,
+                            modifier = Modifier.padding(10.dp)
+                        )
+
+                    }
+                    val recipeValue = selectedRecipe.value
+                    if (recipeValue != null && recipe.id == recipeValue.id) {
+                        Card(modifier = Modifier.fillMaxWidth().padding(8.dp)) {
+                            Column(modifier = Modifier.padding(16.dp)) {
+                                RecipeDetails(
+                                    recipeValue, onEditRecipe, onDeleteRecipe =
+                                        {
+                                            recLib.removeRecipe(it.id)
+                                            recRepo.saveLibrary()
+                                            selectedRecipe.value = null
+                                        })
+
+                            }
                         }
                     }
                 }
             }
-
             item {
 
 
