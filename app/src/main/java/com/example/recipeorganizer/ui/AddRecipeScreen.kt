@@ -501,7 +501,7 @@ fun AddRecipeScreen(onNavigate: (String ) -> Unit, recLib: RecipeLibrary, recRep
                                 ingredientList.add(index + 1, movedIngredient)
                             } else if(-threshold > dragOffsetY.floatValue && index > 0) {
                                 val movedIngredient = ingredientList.removeAt(index)
-                                ingredientList.add(index -1, movedIngredient)
+                                ingredientList.add(index - 1, movedIngredient)
                             }
                             dragOffsetY.floatValue = 0f})}
                         .border(1.dp, MaterialTheme.colorScheme.outlineVariant)
