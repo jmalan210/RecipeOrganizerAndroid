@@ -1,5 +1,9 @@
 package com.example.recipeorganizer.ui
 
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.animateDpAsState
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -48,13 +52,14 @@ import com.example.recipeorganizer.model.Recipe
 import com.example.recipeorganizer.model.Tag
 import com.example.recipeorganizer.model.tagList
 import kotlin.math.round
-import androidx.compose.foundation.gestures.detectDragGesturesAfterLongPress
 import androidx.compose.foundation.layout.offset
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.ui.draw.scale
+import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.unit.IntOffset
-import androidx.compose.ui.unit.IntSize
+import androidx.compose.ui.zIndex
 import kotlin.math.roundToInt
 
 
@@ -107,7 +112,7 @@ fun AddRecipeScreen(onNavigate: (String ) -> Unit, recLib: RecipeLibrary, recRep
             *(recipe?.ingredients?.toTypedArray() ?: emptyArray<Ingredient>())
         )
     } //*spread operator expands array into individual arguments
-    val editedIngredient = remember { mutableStateOf<Int?>(null) }
+    val editedIngredient = remember { mutableStateOf<Ingredient?>(null) }
     val instruction = remember { mutableStateOf("") }
     val instructionList = remember(recipe?.id) {
         mutableStateListOf(
@@ -459,7 +464,9 @@ fun AddRecipeScreen(onNavigate: (String ) -> Unit, recLib: RecipeLibrary, recRep
                                     val validUnit = unitSearchText.value.isBlank() || unitSearchText.value == ingredientUnit.value
                                     if (combinedQuantity != null && ingredientName.value.isNotBlank() && validUnit) {
                                         val finalUnit = if(unitSearchText.value.isBlank()){null} else{ingredientUnit.value}
-                                        ingredientList[editedIngredient.value!!] =
+                                        val currentIndex = ingredientList.indexOf(editedIngredient.value)
+                                        if (currentIndex != -1){
+                                        ingredientList[currentIndex] =
                                             Ingredient(
                                                 ingredientName.value,
                                                 combinedQuantity,
@@ -471,7 +478,7 @@ fun AddRecipeScreen(onNavigate: (String ) -> Unit, recLib: RecipeLibrary, recRep
                                         ingredientUnit.value = null
                                         unitSearchText.value = ""
                                         ingredientFraction.value = "None"
-                                    }
+                                    }}
                                 }
                             },
                             modifier = Modifier.fillMaxWidth())
@@ -489,21 +496,45 @@ fun AddRecipeScreen(onNavigate: (String ) -> Unit, recLib: RecipeLibrary, recRep
             ingredientList.forEachIndexed { index, ingredient ->
                 val dragOffsetY = remember(ingredient) { mutableFloatStateOf(0f) }
                 val rowHeight = remember(ingredient){mutableIntStateOf(0) }
+                val isDragging = remember(ingredient){mutableStateOf(false)}
+                val animatedScale = animateFloatAsState( if(isDragging.value){1.03f} else(1.0f))
+                val animatedElevation = animateDpAsState(if(isDragging.value){2.dp} else(0.dp))
+                val animatedZIndex = if(isDragging.value){1f} else {0f}
+                val animatedBackground = animateColorAsState(if(isDragging.value){
+                    MaterialTheme.colorScheme.primaryContainer} else {MaterialTheme.colorScheme.surface})
+
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .onSizeChanged{size -> rowHeight.intValue = size.height}
-                        .offset {IntOffset(0,dragOffsetY.floatValue.roundToInt())}
-                        .pointerInput(ingredient) { detectDragGesturesAfterLongPress(onDrag = { change, dragAmount -> dragOffsetY.floatValue += dragAmount.y}, onDragEnd = {
-                            val threshold = rowHeight.intValue / 2f
-                            if(threshold < dragOffsetY.floatValue && index < ingredientList.lastIndex) {
-                                val movedIngredient = ingredientList.removeAt(index)
-                                ingredientList.add(index + 1, movedIngredient)
-                            } else if(-threshold > dragOffsetY.floatValue && index > 0) {
-                                val movedIngredient = ingredientList.removeAt(index)
-                                ingredientList.add(index - 1, movedIngredient)
-                            }
-                            dragOffsetY.floatValue = 0f})}
+                        .zIndex(animatedZIndex)
+                        .onSizeChanged { size -> rowHeight.intValue = size.height }
+                        .offset { IntOffset(0, dragOffsetY.floatValue.roundToInt()) }
+                        .scale(animatedScale.value)
+                        .shadow(animatedElevation.value)
+                        .background(animatedBackground.value)
+                        .pointerInput(ingredient) {
+                            detectDragGesturesAfterLongPress(
+                                onDrag = { change, dragAmount -> dragOffsetY.floatValue += dragAmount.y },
+                                onDragStart = { isDragging.value = true },
+                                onDragEnd = {
+                                    val positionsToMove = if (rowHeight.intValue > 0) {
+                                        (dragOffsetY.floatValue / rowHeight.intValue).roundToInt()
+                                    } else 0
+                                    val destinationIndex =
+                                        (index + positionsToMove).coerceIn(ingredientList.indices)
+                                    if (destinationIndex != index) {
+                                        val movedIngredient = ingredientList.removeAt(index)
+                                        ingredientList.add(destinationIndex, movedIngredient)
+                                    }
+                                    dragOffsetY.floatValue = 0f
+                                    isDragging.value = false
+                                },
+                                onDragCancel = {
+                                    isDragging.value = false
+                                    dragOffsetY.floatValue = 0f
+                                }
+                            )
+                        }
                         .border(1.dp, MaterialTheme.colorScheme.outlineVariant)
                         .padding(8.dp),
 
@@ -519,7 +550,14 @@ fun AddRecipeScreen(onNavigate: (String ) -> Unit, recLib: RecipeLibrary, recRep
                     )
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         Button(
-                            onClick = { ingredientList.remove(ingredient) },
+                            onClick = { if(ingredient == editedIngredient.value){
+                                editedIngredient.value = null
+                                ingredientName.value = ""
+                                ingredientQuantity.value = ""
+                                ingredientUnit.value = null
+                                unitSearchText.value = ""
+                                ingredientFraction.value = "None"}
+                                    ingredientList.remove(ingredient)},
                             modifier = Modifier.size(48.dp),
                             contentPadding = PaddingValues(0.dp),
                             shape = CircleShape
@@ -532,7 +570,7 @@ fun AddRecipeScreen(onNavigate: (String ) -> Unit, recLib: RecipeLibrary, recRep
                         }
                         Button(
                             onClick = {
-                                editedIngredient.value = index
+                                editedIngredient.value = ingredient
                                 ingredientName.value = ingredient.name
                                 ingredientUnit.value = ingredient.unit
                                 unitSearchText.value = ingredient.unit?: ""
