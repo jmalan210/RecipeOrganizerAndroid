@@ -12,6 +12,7 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.gestures.detectDragGesturesAfterLongPress
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Text
 import androidx.compose.material3.Button
@@ -53,11 +54,14 @@ import com.example.recipeorganizer.model.Tag
 import com.example.recipeorganizer.model.tagList
 import kotlin.math.round
 import androidx.compose.foundation.layout.offset
+import androidx.compose.material3.IconButton
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.ui.draw.scale
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.zIndex
 import kotlin.math.roundToInt
@@ -85,27 +89,27 @@ fun AddRecipeScreen(onNavigate: (String ) -> Unit, recLib: RecipeLibrary, recRep
     val unitDropdownExpanded = remember { mutableStateOf(false) }
     val unitSearchText = remember { mutableStateOf("")}
     val unitList: List<String> = listOf(
-        "Cup",
-        "Tablespoon",
-        "Teaspoon",
-        "Fluid ounce",
-        "Pint",
-        "Quart",
-        "Gallon",
-        "Ounce",
-        "Pound",
-        "Milligram",
-        "Gram",
-        "Kilogram",
-        "Milliliter",
-        "Liter",
-        "Pinch",
-        "Dash",
+        "cup",
+        "Tbsp",
+        "tsp",
+        "fl oz",
+        "pt",
+        "qt",
+        "gal",
+        "oz",
+        "lb",
+        "mL",
+        "g",
+        "Kg",
+        "mg",
+        "L",
+        "pinch",
+        "dash",
         "None",
-        "Clove",
-        "Can",
-        "Box",
-        "Package"
+        "clove",
+        "can",
+        "box",
+        "pkg"
     ).sorted()
     val ingredientList = remember(recipe?.id) {
         mutableStateListOf(
@@ -417,7 +421,7 @@ fun AddRecipeScreen(onNavigate: (String ) -> Unit, recLib: RecipeLibrary, recRep
                                                 ignoreCase = true)
 
                                     }
-                                val displayedUnits = if(filteredUnits.isEmpty()){unitList} else {filteredUnits}
+                                val displayedUnits = filteredUnits.ifEmpty{unitList}
                                 displayedUnits.forEach { unit ->
                                     DropdownMenuItem(text = { Text(unit) }, onClick = {
                                         ingredientUnit.value = unit
@@ -493,6 +497,14 @@ fun AddRecipeScreen(onNavigate: (String ) -> Unit, recLib: RecipeLibrary, recRep
 
                 }
             }
+
+            val ingredientTextHeights = remember{mutableStateMapOf<Ingredient, Int>()}
+            val maxTextHeight = ingredientTextHeights.filterKeys{ingredientList.contains(it)}.values.maxOrNull()?:0
+            val density = LocalDensity.current
+            val maxTextHeightDp = with(density){maxTextHeight.toDp()}
+            val uniformIngredientHeight = maxOf(maxTextHeightDp, 48.dp) + 16.dp
+            val ingredientSpacingPx = with(density){16.dp.roundToPx()}
+
             ingredientList.forEachIndexed { index, ingredient ->
                 val dragOffsetY = remember(ingredient) { mutableFloatStateOf(0f) }
                 val rowHeight = remember(ingredient){mutableIntStateOf(0) }
@@ -506,6 +518,7 @@ fun AddRecipeScreen(onNavigate: (String ) -> Unit, recLib: RecipeLibrary, recRep
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
+                        .heightIn(uniformIngredientHeight)
                         .zIndex(animatedZIndex)
                         .onSizeChanged { size -> rowHeight.intValue = size.height }
                         .offset { IntOffset(0, dragOffsetY.floatValue.roundToInt()) }
@@ -514,11 +527,11 @@ fun AddRecipeScreen(onNavigate: (String ) -> Unit, recLib: RecipeLibrary, recRep
                         .background(animatedBackground.value)
                         .pointerInput(ingredient) {
                             detectDragGesturesAfterLongPress(
-                                onDrag = { change, dragAmount -> dragOffsetY.floatValue += dragAmount.y },
+                                onDrag = { _, dragAmount -> dragOffsetY.floatValue += dragAmount.y },
                                 onDragStart = { isDragging.value = true },
                                 onDragEnd = {
                                     val positionsToMove = if (rowHeight.intValue > 0) {
-                                        (dragOffsetY.floatValue / rowHeight.intValue).roundToInt()
+                                        (dragOffsetY.floatValue / (rowHeight.intValue + ingredientSpacingPx)).roundToInt()
                                     } else 0
                                     val destinationIndex =
                                         (index + positionsToMove).coerceIn(ingredientList.indices)
@@ -546,10 +559,12 @@ fun AddRecipeScreen(onNavigate: (String ) -> Unit, recLib: RecipeLibrary, recRep
                             if (ingredient.unit == "None" || ingredient.unit == null) {
                                 ""
                             } else (ingredient.unit + " ")
-                        }${ingredient.name}"
+                        }${ingredient.name}", modifier = Modifier
+                            .weight(1f)
+                            .onSizeChanged{size -> ingredientTextHeights[ingredient] = size.height}
                     )
-                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        Button(
+                    Row(horizontalArrangement = Arrangement.spacedBy(0.dp)) {
+                        IconButton(
                             onClick = { if(ingredient == editedIngredient.value){
                                 editedIngredient.value = null
                                 ingredientName.value = ""
@@ -558,9 +573,7 @@ fun AddRecipeScreen(onNavigate: (String ) -> Unit, recLib: RecipeLibrary, recRep
                                 unitSearchText.value = ""
                                 ingredientFraction.value = "None"}
                                     ingredientList.remove(ingredient)},
-                            modifier = Modifier.size(48.dp),
-                            contentPadding = PaddingValues(0.dp),
-                            shape = CircleShape
+
                         ) {
                             Icon(
                                 modifier = Modifier.size(24.dp),
@@ -568,7 +581,7 @@ fun AddRecipeScreen(onNavigate: (String ) -> Unit, recLib: RecipeLibrary, recRep
                                 contentDescription = "Delete Ingredient"
                             )
                         }
-                        Button(
+                        IconButton(
                             onClick = {
                                 editedIngredient.value = ingredient
                                 ingredientName.value = ingredient.name
@@ -595,10 +608,7 @@ fun AddRecipeScreen(onNavigate: (String ) -> Unit, recLib: RecipeLibrary, recRep
                                    ingredientFraction.value = fractionString
                                    ingredientQuantity.value = wholeQuantity.toString()
                                }
-                            },
-                            modifier = Modifier.size(48.dp),
-                            contentPadding = PaddingValues(1.dp),
-                            shape = CircleShape
+                            }
                         ) {
                             Icon(
                                 modifier = Modifier.size(24.dp),
