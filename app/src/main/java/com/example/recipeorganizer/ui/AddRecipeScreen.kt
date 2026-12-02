@@ -10,7 +10,6 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.border
 import androidx.compose.foundation.gestures.detectDragGesturesAfterLongPress
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
@@ -39,7 +38,6 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.Home
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.ui.text.input.KeyboardType
@@ -123,7 +121,7 @@ fun AddRecipeScreen(onNavigate: (String ) -> Unit, recLib: RecipeLibrary, recRep
             *(recipe?.instructions?.toTypedArray() ?: emptyArray<Instruction>())
         )
     }
-    val editedInstruction = remember { mutableStateOf<Int?>(null) }
+    val editedInstruction = remember { mutableStateOf<Instruction?>(null) }
     val selectedTags: SnapshotStateList<Tag> =
         remember(recipe?.id) {
             mutableStateListOf(
@@ -503,7 +501,7 @@ fun AddRecipeScreen(onNavigate: (String ) -> Unit, recLib: RecipeLibrary, recRep
             val density = LocalDensity.current
             val maxTextHeightDp = with(density){maxTextHeight.toDp()}
             val uniformIngredientHeight = maxOf(maxTextHeightDp, 48.dp) + 16.dp
-            val ingredientSpacingPx = with(density){16.dp.roundToPx()}
+            val rowSpacingPx = with(density){16.dp.roundToPx()}
 
             ingredientList.forEachIndexed { index, ingredient ->
                 val dragOffsetY = remember(ingredient) { mutableFloatStateOf(0f) }
@@ -531,7 +529,7 @@ fun AddRecipeScreen(onNavigate: (String ) -> Unit, recLib: RecipeLibrary, recRep
                                 onDragStart = { isDragging.value = true },
                                 onDragEnd = {
                                     val positionsToMove = if (rowHeight.intValue > 0) {
-                                        (dragOffsetY.floatValue / (rowHeight.intValue + ingredientSpacingPx)).roundToInt()
+                                        (dragOffsetY.floatValue / (rowHeight.intValue + rowSpacingPx)).roundToInt()
                                     } else 0
                                     val destinationIndex =
                                         (index + positionsToMove).coerceIn(ingredientList.indices)
@@ -638,10 +636,13 @@ fun AddRecipeScreen(onNavigate: (String ) -> Unit, recLib: RecipeLibrary, recRep
                             if (editedInstruction.value == null) {
                                 addInstruction(instruction.value)
                             } else {
-                                instructionList[editedInstruction.value!!] =
-                                    Instruction(instruction.value)
-                                editedInstruction.value = null
-                                instruction.value = ""
+                                val currentIndex = instructionList.indexOf(editedInstruction.value)
+                                if (currentIndex != -1) {
+                                    instructionList[currentIndex] =
+                                        Instruction(instruction.value)
+                                    editedInstruction.value = null
+                                    instruction.value = ""
+                                }
                             }
                         },
                         modifier = Modifier.fillMaxWidth()
@@ -651,31 +652,69 @@ fun AddRecipeScreen(onNavigate: (String ) -> Unit, recLib: RecipeLibrary, recRep
                 }
             }
 
+            val instructionTextHeights = remember{mutableStateMapOf<Instruction, Int>()}
+            val maxInstructionTextHeight = instructionTextHeights.filterKeys{instructionList.contains(it)}.values.maxOrNull()?:0
+            val maxInstructionHeightDp = with(density){maxInstructionTextHeight.toDp()}
+            val uniformInstructionHeight = maxOf(maxInstructionHeightDp, 48.dp) + 16.dp
+
             instructionList.forEachIndexed { index, instructionStep ->
+                val dragOffsetY = remember(instructionStep) { mutableFloatStateOf(0f) }
+                val rowHeight = remember(instructionStep){mutableIntStateOf(0) }
+                val isDragging = remember(instructionStep){mutableStateOf(false)}
+                val animatedScale = animateFloatAsState( if(isDragging.value){1.03f} else(1.0f))
+                val animatedElevation = animateDpAsState(if(isDragging.value){2.dp} else(0.dp))
+                val animatedZIndex = if(isDragging.value){1f} else {0f}
+                val animatedBackground = animateColorAsState(if(isDragging.value){
+                    MaterialTheme.colorScheme.primaryContainer} else {MaterialTheme.colorScheme.surface})
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
+                        .heightIn(uniformInstructionHeight)
+                        .zIndex(animatedZIndex)
+                        .onSizeChanged { size -> rowHeight.intValue = size.height }
+                        .offset { IntOffset(0, dragOffsetY.floatValue.roundToInt()) }
+                        .scale(animatedScale.value)
+                        .shadow(animatedElevation.value)
+                        .background(animatedBackground.value)
+                        .pointerInput(instructionStep) {
+                            detectDragGesturesAfterLongPress(
+                                onDrag = { _, dragAmount -> dragOffsetY.floatValue += dragAmount.y },
+                                onDragStart = { isDragging.value = true },
+                                onDragEnd = {
+                                    val positionsToMove = if (rowHeight.intValue > 0) {
+                                        (dragOffsetY.floatValue / (rowHeight.intValue + rowSpacingPx)).roundToInt()
+                                    } else 0
+                                    val destinationIndex =
+                                        (index + positionsToMove).coerceIn(instructionList.indices)
+                                    if (destinationIndex != index) {
+                                        val movedInstruction = instructionList.removeAt(index)
+                                        instructionList.add(destinationIndex, movedInstruction)
+                                    }
+                                    dragOffsetY.floatValue = 0f
+                                    isDragging.value = false
+                                },
+                                onDragCancel = {
+                                    isDragging.value = false
+                                    dragOffsetY.floatValue = 0f
+                                }
+                            )
+                        }
                         .border(1.dp, MaterialTheme.colorScheme.outlineVariant)
                         .padding(8.dp),
                     horizontalArrangement = Arrangement.SpaceBetween,
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    Text("${index + 1}. ${instructionStep.step}")
-                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        Button(
+                    Text("${index + 1}. ${instructionStep.step}", modifier = Modifier.weight(1f).onSizeChanged{size -> instructionTextHeights[instructionStep] = size.height})
+                    Row(horizontalArrangement = Arrangement.spacedBy(0.dp)) {
+                        IconButton(
                             onClick = {
-                                if (editedInstruction.value == index) {
+                                if (editedInstruction.value == instructionStep) {
                                     editedInstruction.value = null
                                     instruction.value = ""
                                 }
                                 instructionList.remove(instructionStep)
                             },
-                            modifier = Modifier.size(48.dp),
-                            contentPadding = PaddingValues(1.dp),
-                            shape = CircleShape
                         )
-
-
                         {
                             Icon(
                                 modifier = Modifier.size(24.dp),
@@ -684,14 +723,11 @@ fun AddRecipeScreen(onNavigate: (String ) -> Unit, recLib: RecipeLibrary, recRep
                             )
                         }
 
-                        Button(
+                        IconButton(
                             onClick = {
-                                editedInstruction.value = index
+                                editedInstruction.value = instructionStep
                                 instruction.value = instructionStep.step
-                            },
-                            modifier = Modifier.size(48.dp),
-                            contentPadding = PaddingValues(1.dp),
-                            shape = CircleShape
+                            }
                         )
                         {
                             Icon(
