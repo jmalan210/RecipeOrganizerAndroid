@@ -26,15 +26,15 @@ fun HomeScreen(onNavigate: (String) -> Unit) {
 
         Text("A place to keep your recipes!")
 
-        Button(onClick = {onNavigate("addRecipe")}, modifier = Modifier.fillMaxWidth(), shape = RoundedCornerShape(4.dp)) {
+        Button(onClick = {onNavigate("addRecipe")}, modifier = Modifier.fillMaxWidth(), shape = MaterialTheme.shapes.medium) {
             Text("Add Recipe")
 
         }
-        Button(onClick ={onNavigate("recipeList")}, modifier = Modifier.fillMaxWidth(), shape = RoundedCornerShape(4.dp)) {
+        Button(onClick ={onNavigate("recipeList")}, modifier = Modifier.fillMaxWidth(), shape = MaterialTheme.shapes.medium) {
             Text("All Recipes")
 
         }
-        Button(onClick ={onNavigate("search")}, modifier = Modifier.fillMaxWidth(), shape = RoundedCornerShape(4.dp)) {
+        Button(onClick ={onNavigate("search")}, modifier = Modifier.fillMaxWidth(), shape = MaterialTheme.shapes.medium) {
             Text("Search")
 
         }

@@ -22,6 +22,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.material3.Icon
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Home
+import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.text.style.TextAlign
@@ -43,7 +44,7 @@ fun RecipeListScreen(onNavigate: (String) -> Unit, recLib: RecipeLibrary, recRep
     LaunchedEffect(savedRecipeId) {
         if (savedRecipeIndex != -1) {
             val savedRecipeLetter = recipeList[savedRecipeIndex].title.first().uppercaseChar()
-            val headingCount = groupedRecipes.keys.count() {it <= savedRecipeLetter}
+            val headingCount = groupedRecipes.keys.count {it <= savedRecipeLetter}
             listState.animateScrollToItem(savedRecipeIndex + 1 + headingCount)
         }}
     Column {
@@ -81,7 +82,15 @@ fun RecipeListScreen(onNavigate: (String) -> Unit, recLib: RecipeLibrary, recRep
                                 } else {
                                     selectedRecipe.value = recipe
                                 }
-                            }) {
+                            },
+                        colors = CardDefaults.cardColors(
+                            containerColor = if(currentRecipe != null && currentRecipe.id == recipe.id){
+                                MaterialTheme.colorScheme.primary
+                            } else MaterialTheme.colorScheme.surfaceContainerHighest,
+                            contentColor = if(currentRecipe != null && currentRecipe.id == recipe.id){
+                                MaterialTheme.colorScheme.onPrimary
+                            } else MaterialTheme.colorScheme.onSurface
+                        )) {
 
                         Text(
                             recipe.title,
@@ -92,7 +101,10 @@ fun RecipeListScreen(onNavigate: (String) -> Unit, recLib: RecipeLibrary, recRep
                     }
                     val recipeValue = selectedRecipe.value
                     if (recipeValue != null && recipe.id == recipeValue.id) {
-                        Card(modifier = Modifier.fillMaxWidth().padding(8.dp)) {
+                        Card(modifier = Modifier.fillMaxWidth().padding(8.dp),
+                            colors = CardDefaults.cardColors(
+                                containerColor = MaterialTheme.colorScheme.surfaceContainerHighest.copy(alpha = 0.25f)
+                            )) {
                             Column(modifier = Modifier.padding(16.dp)) {
                                 RecipeDetails(
                                     recipeValue, onEditRecipe, onDeleteRecipe =

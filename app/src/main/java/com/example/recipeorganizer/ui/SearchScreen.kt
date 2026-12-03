@@ -16,6 +16,7 @@ import androidx.compose.material3.Checkbox
 import androidx.compose.material3.ExposedDropdownMenuBox
 import androidx.compose.material3.Text
 import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -122,14 +123,31 @@ fun SearchScreen(onNavigate: (String) -> Unit, recLib: RecipeLibrary, recRepo: R
                     modifier =Modifier.padding(16.dp, 8.dp), color = MaterialTheme.colorScheme.primary)
 
             recipes.forEach { recipe ->
-                Card(Modifier.fillMaxWidth().padding(10.dp).clickable{
+                Card(Modifier.fillMaxWidth()
+                    .padding(10.dp)
+                    .clickable{
                     if (selectedRecipe.value?.id == recipe.id) {selectedRecipe.value = null}
-                    else {selectedRecipe.value = recipe}}){ Text(recipe.title, modifier = Modifier.padding(10.dp), fontWeight = FontWeight.Bold)}
+                    else {selectedRecipe.value = recipe}},
+                    colors = CardDefaults.cardColors(
+                        containerColor = if(selectedRecipe.value?.id == recipe.id){
+                            MaterialTheme.colorScheme.primary
+                        } else MaterialTheme.colorScheme.surfaceContainerHighest,
+                        contentColor = if(selectedRecipe.value?.id == recipe.id){
+                            MaterialTheme.colorScheme.onPrimary
+                        } else MaterialTheme.colorScheme.onSurface)){
+                    Text(recipe.title,
+                        modifier = Modifier
+                            .padding(10.dp),
+                        fontWeight = FontWeight.Bold)}
+
 
                 val clickedRecipe = selectedRecipe.value
                 if(clickedRecipe != null && clickedRecipe.id == recipe.id) {
-                    println("Displaying recipe details")
-                    Card{
+
+                    Card(colors = CardDefaults.cardColors(
+                        containerColor = MaterialTheme.colorScheme.surfaceContainerHighest.copy(alpha = 0.25f),
+                                contentColor = MaterialTheme.colorScheme.onSurface
+                    )){
                         Column(Modifier.padding(16.dp)) {
                             RecipeDetails(clickedRecipe, onEditRecipe, onDeleteRecipe =
                                 {recLib.removeRecipe(it.id)

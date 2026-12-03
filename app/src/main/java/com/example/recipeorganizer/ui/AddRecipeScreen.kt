@@ -164,7 +164,7 @@ fun AddRecipeScreen(onNavigate: (String ) -> Unit, recLib: RecipeLibrary, recRep
         val validUnit = unitSearchText.value.isBlank() || unitSearchText.value == unit
 
 
-            if (combinedQuantity != null && name.isNotBlank() && validUnit) {
+        if (combinedQuantity != null && name.isNotBlank() && validUnit) {
                 val finalUnit = if(unitSearchText.value.isBlank()){null} else {unit}
                 val ingredient = Ingredient(name, combinedQuantity, finalUnit)
                 ingredientList.add(ingredient)
@@ -331,7 +331,7 @@ fun AddRecipeScreen(onNavigate: (String ) -> Unit, recLib: RecipeLibrary, recRep
                             },
                             label = { Text("Qty") },
                             singleLine = true,
-                            modifier = Modifier.weight(0.7F),
+                            modifier = Modifier.weight(0.9F),
                             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                             isError = quantityInputError,
 
@@ -342,7 +342,7 @@ fun AddRecipeScreen(onNavigate: (String ) -> Unit, recLib: RecipeLibrary, recRep
                             onExpandedChange = { newFractionDropdownExpanded ->
                                 fractionDropdownExpanded.value = newFractionDropdownExpanded
                             },
-                            modifier = Modifier.weight(1.3F)
+                            modifier = Modifier.weight(1.5F)
                         ) {
                             OutlinedTextField(
                                 value = ingredientFraction.value,
@@ -382,7 +382,7 @@ fun AddRecipeScreen(onNavigate: (String ) -> Unit, recLib: RecipeLibrary, recRep
                             onExpandedChange = { newUnitDropdownExpanded ->
                                 unitDropdownExpanded.value = newUnitDropdownExpanded
                             },
-                            modifier = Modifier.weight(2.0F)
+                            modifier = Modifier.weight(1.8F)
                         ) {
                             OutlinedTextField(
                                 value = unitSearchText.value,
@@ -521,8 +521,8 @@ fun AddRecipeScreen(onNavigate: (String ) -> Unit, recLib: RecipeLibrary, recRep
                         .onSizeChanged { size -> rowHeight.intValue = size.height }
                         .offset { IntOffset(0, dragOffsetY.floatValue.roundToInt()) }
                         .scale(animatedScale.value)
-                        .shadow(animatedElevation.value)
-                        .background(animatedBackground.value)
+                        .shadow(animatedElevation.value, shape = MaterialTheme.shapes.medium)
+                        .background(animatedBackground.value, shape = MaterialTheme.shapes.medium)
                         .pointerInput(ingredient) {
                             detectDragGesturesAfterLongPress(
                                 onDrag = { _, dragAmount -> dragOffsetY.floatValue += dragAmount.y },
@@ -546,7 +546,7 @@ fun AddRecipeScreen(onNavigate: (String ) -> Unit, recLib: RecipeLibrary, recRep
                                 }
                             )
                         }
-                        .border(1.dp, MaterialTheme.colorScheme.outlineVariant)
+                        .border(1.dp, MaterialTheme.colorScheme.outlineVariant, shape = MaterialTheme.shapes.medium)
                         .padding(8.dp),
 
                     horizontalArrangement = Arrangement.SpaceBetween,
@@ -674,8 +674,8 @@ fun AddRecipeScreen(onNavigate: (String ) -> Unit, recLib: RecipeLibrary, recRep
                         .onSizeChanged { size -> rowHeight.intValue = size.height }
                         .offset { IntOffset(0, dragOffsetY.floatValue.roundToInt()) }
                         .scale(animatedScale.value)
-                        .shadow(animatedElevation.value)
-                        .background(animatedBackground.value)
+                        .shadow(animatedElevation.value, shape= MaterialTheme.shapes.medium)
+                        .background(animatedBackground.value, shape= MaterialTheme.shapes.medium)
                         .pointerInput(instructionStep) {
                             detectDragGesturesAfterLongPress(
                                 onDrag = { _, dragAmount -> dragOffsetY.floatValue += dragAmount.y },
@@ -699,7 +699,7 @@ fun AddRecipeScreen(onNavigate: (String ) -> Unit, recLib: RecipeLibrary, recRep
                                 }
                             )
                         }
-                        .border(1.dp, MaterialTheme.colorScheme.outlineVariant)
+                        .border(1.dp, MaterialTheme.colorScheme.outlineVariant, shape= MaterialTheme.shapes.medium)
                         .padding(8.dp),
                     horizontalArrangement = Arrangement.SpaceBetween,
                     verticalAlignment = Alignment.CenterVertically

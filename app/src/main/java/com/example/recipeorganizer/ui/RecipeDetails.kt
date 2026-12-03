@@ -1,17 +1,21 @@
 package com.example.recipeorganizer.ui
 
+
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Button
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -38,26 +42,37 @@ fun RecipeDetails(recipe: Recipe, onEditRecipe: (Recipe) -> Unit, onDeleteRecipe
     Text(buildAnnotatedString {withStyle(SpanStyle(fontWeight = FontWeight.Bold)) { append("Total Time: ") }
         append(recipe.convertTotalTime())
     })
-    Text("Ingredients:", fontWeight = FontWeight.Bold)
+    Text("Ingredients", style = MaterialTheme.typography.titleMedium, modifier = Modifier.padding(top = 12.dp))
     recipe.ingredients.forEach { ingredient ->
         Text("${formatQuantity(ingredient.quantity)} ${if (ingredient.unit == "None" || ingredient.unit == null){""} else (ingredient.unit + " ")}${ingredient.name}")
     }
-    Text("Instructions:", fontWeight = FontWeight.Bold)
-    recipe.instructions.forEach { instruction ->
-        Text(instruction.step)
+    Text("Instructions", style = MaterialTheme.typography.titleMedium, modifier = Modifier.padding(top = 12.dp))
+    recipe.instructions.forEachIndexed { index, instruction ->
+        Text("${index + 1}. ${instruction.step}")
     }
-    Text("Tags:", fontWeight = FontWeight.Bold)
+    Text("Tags", style = MaterialTheme.typography.titleMedium, modifier = Modifier.padding(top = 12.dp, bottom = 8.dp))
+    FlowRow(
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+        verticalArrangement = Arrangement.spacedBy(8.dp),
+        modifier = Modifier.padding(bottom = 16.dp)
+    )
+    {
     recipe.tags.forEach { tag ->
-        Text(tag.name)
-    }
-    Row(modifier = Modifier.fillMaxWidth(), Arrangement.spacedBy(8.dp, Alignment.End)) {
-        Button(
+        Text(
+            tag.name,
+           modifier = Modifier
+               .background(MaterialTheme.colorScheme.tertiaryContainer, shape = RoundedCornerShape(16.dp))
+               .padding(horizontal = 12.dp, vertical = 4.dp),
+            color = MaterialTheme.colorScheme.onTertiaryContainer)
+
+    }}
+    Row(modifier = Modifier.fillMaxWidth(), Arrangement.spacedBy(0.dp, Alignment.End)) {
+        IconButton(
             onClick = {
 
                showDeleteDialog.value = true
 
-            }, modifier = Modifier.size(48.dp), contentPadding = PaddingValues(0.dp),
-            shape = CircleShape
+            }, modifier = Modifier.size(48.dp)
         ) {
             Icon(
                 modifier = Modifier.size(24.dp),
@@ -66,11 +81,10 @@ fun RecipeDetails(recipe: Recipe, onEditRecipe: (Recipe) -> Unit, onDeleteRecipe
             )
         }
 
-        Button(
+        IconButton(
             onClick = { onEditRecipe(recipe) },
             modifier = Modifier.size(48.dp),
-            contentPadding = PaddingValues(0.dp),
-            shape = CircleShape
+
         ) {
             Icon(
                 modifier = Modifier.size(24.dp),
