@@ -1,0 +1,495 @@
+[
+    {
+        "title": "Chocolate Chip Cookies",
+        "servings": 36,
+        "description": "Soft, chewy, classic, and delicious!",
+        "ingredients": [
+            {
+                "name": "Butter, softened",
+                "quantity": 2.0,
+                "unit": "cup"
+            },
+            {
+                "name": "White sugar",
+                "quantity": 0.75,
+                "unit": "cup"
+            },
+            {
+                "name": "Brown sugar",
+                "quantity": 0.75,
+                "unit": "cup"
+            },
+            {
+                "name": "Eggs",
+                "quantity": 2.0
+            },
+            {
+                "name": "Maple extract",
+                "quantity": 1.0,
+                "unit": "tsp"
+            },
+            {
+                "name": "Baking Soda",
+                "quantity": 1.0,
+                "unit": "tsp"
+            },
+            {
+                "name": "Salt",
+                "quantity": 0.5,
+                "unit": "tsp"
+            },
+            {
+                "name": "Flour",
+                "quantity": 2.25,
+                "unit": "cup"
+            },
+            {
+                "name": "Semi-sweet chocolate chips",
+                "quantity": 12.0,
+                "unit": "oz"
+            }
+        ],
+        "instructions": [
+            {
+                "step": "Preheat oven to 375 F."
+            },
+            {
+                "step": "In a stand mixer, cream butter, sugars, eggs, and extract until light and fluffy."
+            },
+            {
+                "step": "Add soda, salt, and flour and mix until just combined."
+            },
+            {
+                "step": "Stir in chocolate chips."
+            },
+            {
+                "step": "Place 2-Tbsp scoops on cookie sheet and bake for 10-12 minutes."
+            },
+            {
+                "step": "Allow to cool on cookie sheet for 5-10 minutes until set."
+            },
+            {
+                "step": "Enjoy with a glass of milk!"
+            }
+        ],
+        "tags": [
+            {
+                "name": "Cookies"
+            },
+            {
+                "name": "Desserts"
+            },
+            {
+                "name": "Chocolate"
+            }
+        ],
+        "id": "d10bd211-68cf-4e2c-9f62-ccac11f93164"
+    },
+    {
+        "title": "Chicken Noodle Soup",
+        "servings": 8,
+        "description": "Perfect for a snowy day!",
+        "totalTime": 60,
+        "ingredients": [
+            {
+                "name": "Oil",
+                "quantity": 1.0,
+                "unit": "Tbsp"
+            },
+            {
+                "name": "Onion, chopped",
+                "quantity": 1.0
+            },
+            {
+                "name": "Large carrots, chopped",
+                "quantity": 2.0
+            },
+            {
+                "name": "Stalks celery, chopped",
+                "quantity": 2.0
+            },
+            {
+                "name": "Thyme",
+                "quantity": 1.0,
+                "unit": "tsp"
+            },
+            {
+                "name": "Sage",
+                "quantity": 1.0,
+                "unit": "tsp"
+            },
+            {
+                "name": "Chicken broth",
+                "quantity": 8.0,
+                "unit": "cup"
+            },
+            {
+                "name": "Frozen peas",
+                "quantity": 0.5,
+                "unit": "cup"
+            },
+            {
+                "name": "Old-fashioned egg noodles",
+                "quantity": 8.0,
+                "unit": "oz"
+            },
+            {
+                "name": "Cooked chicken, cubed",
+                "quantity": 2.0,
+                "unit": "cup"
+            }
+        ],
+        "instructions": [
+            {
+                "step": "Saute onion, carrot, and celery in oil until onion is translucent."
+            },
+            {
+                "step": "Stir in thyme and sage."
+            },
+            {
+                "step": "Add chicken broth and bring to a boil."
+            },
+            {
+                "step": "Stir in peas, noodles and chicken."
+            },
+            {
+                "step": "Simmer until noodles are tender."
+            }
+        ],
+        "tags": [
+            {
+                "name": "Soups"
+            },
+            {
+                "name": "Chicken"
+            },
+            {
+                "name": "Main Meals"
+            }
+        ],
+        "id": "cd3aacea-c45e-4801-84fc-b47299494b15"
+    },
+    {
+        "title": "White Bread",
+        "servings": 24,
+        "description": "Great for sandwiches or as a side for soup.",
+        "totalTime": 180,
+        "ingredients": [
+            {
+                "name": "Warm Water",
+                "quantity": 2.0,
+                "unit": "cup"
+            },
+            {
+                "name": "White sugar",
+                "quantity": 0.66666,
+                "unit": "cup"
+            },
+            {
+                "name": "Active dry yeast",
+                "quantity": 1.5,
+                "unit": "Tbsp"
+            },
+            {
+                "name": "Sea Salt",
+                "quantity": 1.5,
+                "unit": "tsp"
+            },
+            {
+                "name": "Bread flour",
+                "quantity": 6.0,
+                "unit": "cup"
+            }
+        ],
+        "instructions": [
+            {
+                "step": "In a large bowl, combine water, sugar, and yeast and proof until foamy."
+            },
+            {
+                "step": "Stir in salt and oil, then stir in flour one cup at a time."
+            },
+            {
+                "step": "Knead until smooth and elastic."
+            },
+            {
+                "step": "Rise in a well-oiled bowl until doubled, about 1 hour."
+            },
+            {
+                "step": "Punch dough down and knead for a few minutes."
+            },
+            {
+                "step": "Shape into two loaves and place in well-oiled bread pans. "
+            },
+            {
+                "step": "Rise until dough is about 1\" above the edge of the pan."
+            },
+            {
+                "step": "Bake at 350 F for about 30 minutes."
+            }
+        ],
+        "tags": [
+            {
+                "name": "Bread"
+            }
+        ],
+        "id": "3cd77307-9081-4043-9815-89f4127d3aeb"
+    },
+    {
+        "title": "Pot Roast",
+        "servings": 8,
+        "description": "A timeless classic",
+        "totalTime": 600,
+        "ingredients": [
+            {
+                "name": "Chuck roast, whole",
+                "quantity": 3.0,
+                "unit": "lb"
+            },
+            {
+                "name": "Water",
+                "quantity": 2.0,
+                "unit": "cup"
+            },
+            {
+                "name": "Beef broth",
+                "quantity": 2.0,
+                "unit": "cup"
+            },
+            {
+                "name": "Dry onion soup mix",
+                "quantity": 2.0,
+                "unit": "pkg"
+            },
+            {
+                "name": "Baby carrots",
+                "quantity": 1.0,
+                "unit": "lb"
+            },
+            {
+                "name": "Baby potatoes",
+                "quantity": 1.0,
+                "unit": "lb"
+            }
+        ],
+        "instructions": [
+            {
+                "step": "Place roast, water, broth, and soup mix into a 4-5 qt crockpot."
+            },
+            {
+                "step": "Cook on low 8-10 hours until meat is fork-tender."
+            },
+            {
+                "step": "About 2 hours before serving, add carrots and potatoes and allow to cook until tender."
+            },
+            {
+                "step": "Shred or slice and serve."
+            }
+        ],
+        "tags": [
+            {
+                "name": "Beef"
+            },
+            {
+                "name": "Slow Cooker"
+            },
+            {
+                "name": "Main Meals"
+            }
+        ],
+        "id": "f47fc253-d9e9-4fda-a8c2-138ab43e1a72"
+    },
+    {
+        "title": "Creamy Chicken Taquitos",
+        "servings": 10,
+        "description": "Baked and not fried!",
+        "totalTime": 60,
+        "ingredients": [
+            {
+                "name": "Cream cheese",
+                "quantity": 4.0,
+                "unit": "oz"
+            },
+            {
+                "name": "Green salsa",
+                "quantity": 0.33,
+                "unit": "cup"
+            },
+            {
+                "name": "Lime juice",
+                "quantity": 1.0,
+                "unit": "Tbsp"
+            },
+            {
+                "name": "Cumin",
+                "quantity": 0.5,
+                "unit": "tsp"
+            },
+            {
+                "name": "Chili powder",
+                "quantity": 1.0,
+                "unit": "tsp"
+            },
+            {
+                "name": "Onion powder",
+                "quantity": 0.5,
+                "unit": "tsp"
+            },
+            {
+                "name": "Cilantro, chopped",
+                "quantity": 3.0,
+                "unit": "Tbsp"
+            },
+            {
+                "name": "Green onion, sliced",
+                "quantity": 2.0,
+                "unit": "Tbsp"
+            },
+            {
+                "name": "Cooked chicken, shredded",
+                "quantity": 2.0,
+                "unit": "cup"
+            },
+            {
+                "name": "Pepper jack cheese, grated",
+                "quantity": 1.0,
+                "unit": "cup"
+            },
+            {
+                "name": "Kosher salt",
+                "quantity": 1.0,
+                "unit": "Tbsp"
+            },
+            {
+                "name": "Small flour tortillas",
+                "quantity": 10.0
+            }
+        ],
+        "instructions": [
+            {
+                "step": "Warm cream cheese in microwave until liquid.  "
+            },
+            {
+                "step": "Stir in remaining ingredients except Kosher salt and tortillas."
+            },
+            {
+                "step": "Place 3 Tbsp mixture onto each tortilla and roll up tightly."
+            },
+            {
+                "step": "Spray tops of tortillas with cooking spray and sprinkle with Kosher salt."
+            },
+            {
+                "step": "Bake at 425 F for 15-20 minutes until golden brown and hot in the centers."
+            }
+        ],
+        "tags": [
+            {
+                "name": "Chicken"
+            },
+            {
+                "name": "Main Meals"
+            },
+            {
+                "name": "Mexican"
+            }
+        ],
+        "id": "101b67b0-b73f-41d3-bcf3-a4fb7f42778d"
+    },
+    {
+        "title": "Hot Fudge Sauce",
+        "servings": 24,
+        "description": "Delicious over vanilla ice cream or as a fruit dip.",
+        "totalTime": 20,
+        "ingredients": [
+            {
+                "name": "Butter",
+                "quantity": 0.5,
+                "unit": "cup"
+            },
+            {
+                "name": "Evaporated milk",
+                "quantity": 2.0,
+                "unit": "cup"
+            },
+            {
+                "name": "Powdered sugar",
+                "quantity": 4.0,
+                "unit": "cup"
+            },
+            {
+                "name": "Sea salt",
+                "quantity": 1.0,
+                "unit": "tsp"
+            },
+            {
+                "name": "Semi-sweet chocolate chips ",
+                "quantity": 12.0,
+                "unit": "oz"
+            },
+            {
+                "name": "Vanilla",
+                "quantity": 1.0,
+                "unit": "Tbsp"
+            }
+        ],
+        "instructions": [
+            {
+                "step": "Combine butter, evaporated milk, sugar, sea salt, in a large saucepan and bring to a hard boil for about 8 minutes."
+            },
+            {
+                "step": "Remove from heat and allow to cool slightly."
+            },
+            {
+                "step": "Stir in chocolate chips and vanilla until smooth. "
+            }
+        ],
+        "tags": [
+            {
+                "name": "Chocolate"
+            },
+            {
+                "name": "Desserts"
+            }
+        ],
+        "id": "09a71ac1-e225-4395-92ac-aab1f800018f"
+    },
+    {
+        "title": "Fruit Dip",
+        "servings": 24,
+        "description": "Creamy dip for fruit or pretzels",
+        "totalTime": 10,
+        "ingredients": [
+            {
+                "name": "Cream cheese",
+                "quantity": 8.0,
+                "unit": "oz"
+            },
+            {
+                "name": "Brown sugar",
+                "quantity": 0.67,
+                "unit": "cup"
+            },
+            {
+                "name": "Vanilla bean paste",
+                "quantity": 1.0,
+                "unit": "tsp"
+            }
+        ],
+        "instructions": [
+            {
+                "step": "Stir cream cheese, sugar, and vanilla paste together until well combines."
+            },
+            {
+                "step": "Serve with fruit of your choice to dip!"
+            }
+        ],
+        "tags": [
+            {
+                "name": "Desserts"
+            },
+            {
+                "name": "Snacks"
+            }
+        ],
+        "id": "139d336b-97b9-40bd-ad31-b49277d59b9a"
+    }
+]
