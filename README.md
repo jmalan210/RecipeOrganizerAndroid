@@ -4,7 +4,7 @@ This was an exercise in learning how to convert a basic recipe organizer app int
 
 This is a recipe organizer. There is a homepage with three options: Add a recipe, list all recipes, or search for a recipe by title, ingredient or tag.The user can delete and edit recipes at several points, including drag-and-drop reordering of ingredient and instruction lists. 
 
-This app uses local storage and starts with an empty library. If the user would like to 'seed' the app with some ready-made recipe entries, please do the following:
+This app uses local storage and will start for a new user with an empty library. If the user would like to 'seed' the app with some ready-made recipe entries, please do the following:
 - Install and run the app on an Android emulator
 - Stop the application
 - Navigate to Device Explorer in Android Studio (View > Tool Windows > Device Explorer)
@@ -16,7 +16,7 @@ The purpose for creating this app was to create a mobile app that is both functi
 
 {Provide a link to your YouTube demonstration.  It should be a 4-5 minute demo of the app running and a walkthrough of the code.}
 
-[Software Demo Video](http://youtube.link.goes.here)
+[Software Demo Video](https://youtu.be/e2IPxCE1keE)
 
 # Development Environment
 - Kotlin
