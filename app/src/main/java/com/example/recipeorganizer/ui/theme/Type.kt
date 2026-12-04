@@ -37,8 +37,8 @@ val Typography = Typography(
     titleLarge = TextStyle (
         fontFamily = PlayfairDisplay,
         fontWeight = FontWeight.Bold,
-        fontSize = 22.sp,
-        lineHeight = 28.sp,
+        fontSize = 18.sp,
+        lineHeight = 24.sp,
         letterSpacing = 0.sp
     ),
     bodyMedium = TextStyle(

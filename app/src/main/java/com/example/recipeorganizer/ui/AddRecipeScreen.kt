@@ -576,6 +576,7 @@ fun AddRecipeScreen(onNavigate: (String ) -> Unit, recLib: RecipeLibrary, recRep
                             Icon(
                                 modifier = Modifier.size(24.dp),
                                 imageVector = Icons.Filled.Close,
+                                tint = MaterialTheme.colorScheme.error,
                                 contentDescription = "Delete Ingredient"
                             )
                         }
@@ -719,6 +720,7 @@ fun AddRecipeScreen(onNavigate: (String ) -> Unit, recLib: RecipeLibrary, recRep
                             Icon(
                                 modifier = Modifier.size(24.dp),
                                 imageVector = Icons.Filled.Close,
+                                tint = MaterialTheme.colorScheme.error,
                                 contentDescription = "Delete Instruction"
                             )
                         }

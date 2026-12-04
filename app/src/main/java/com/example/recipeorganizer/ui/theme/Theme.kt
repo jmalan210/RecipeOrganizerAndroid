@@ -42,7 +42,10 @@ private val LightColorScheme = lightColorScheme(
     surfaceContainerLow = PorcelainLow,
     surfaceContainer = PorcelainMedium,
     surfaceContainerHigh = PorcelainHigh,
-    surfaceContainerHighest = PorcelainHighest
+    surfaceContainerHighest = PorcelainHighest,
+
+    error = IncubationRed,
+    onError = Color.White
 
 
 )

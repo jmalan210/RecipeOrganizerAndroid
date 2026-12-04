@@ -74,7 +74,7 @@ fun RecipeListScreen(onNavigate: (String) -> Unit, recLib: RecipeLibrary, recRep
                     val currentRecipe = selectedRecipe.value
                     Card(
                         modifier = Modifier
-                            .padding(10.dp)
+
                             .fillMaxWidth()
                             .clickable {
                                 if (currentRecipe != null && currentRecipe.id == recipe.id) {
@@ -94,7 +94,7 @@ fun RecipeListScreen(onNavigate: (String) -> Unit, recLib: RecipeLibrary, recRep
 
                         Text(
                             recipe.title,
-                            fontWeight = FontWeight.Bold,
+                            style = MaterialTheme.typography.titleLarge,
                             modifier = Modifier.padding(10.dp)
                         )
 

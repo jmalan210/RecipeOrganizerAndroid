@@ -1,6 +1,5 @@
 package com.example.recipeorganizer.ui
 
-
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.FlowRow
@@ -8,7 +7,6 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Edit
@@ -61,9 +59,11 @@ fun RecipeDetails(recipe: Recipe, onEditRecipe: (Recipe) -> Unit, onDeleteRecipe
         Text(
             tag.name,
            modifier = Modifier
-               .background(MaterialTheme.colorScheme.tertiaryContainer, shape = RoundedCornerShape(16.dp))
+               .background(MaterialTheme.colorScheme.tertiaryContainer, shape = MaterialTheme.shapes.medium)
                .padding(horizontal = 12.dp, vertical = 4.dp),
+            style = MaterialTheme.typography.labelMedium,
             color = MaterialTheme.colorScheme.onTertiaryContainer)
+
 
     }}
     Row(modifier = Modifier.fillMaxWidth(), Arrangement.spacedBy(0.dp, Alignment.End)) {
@@ -77,6 +77,7 @@ fun RecipeDetails(recipe: Recipe, onEditRecipe: (Recipe) -> Unit, onDeleteRecipe
             Icon(
                 modifier = Modifier.size(24.dp),
                 imageVector = Icons.Filled.Close,
+                tint = MaterialTheme.colorScheme.error,
                 contentDescription = "Delete Recipe"
             )
         }

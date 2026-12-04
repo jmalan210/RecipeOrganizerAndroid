@@ -7,8 +7,7 @@ import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Home
 import androidx.compose.material3.Button
@@ -38,6 +37,7 @@ import com.example.recipeorganizer.data.RecipeRepository
 import com.example.recipeorganizer.model.Recipe
 import com.example.recipeorganizer.model.Tag
 import com.example.recipeorganizer.model.tagList
+import androidx.compose.foundation.lazy.items
 
 //searchScreen handles all searches in the library by title, ingredient, or tag, and return a clickable list to the user.
 @Composable
@@ -61,7 +61,7 @@ fun SearchScreen(onNavigate: (String) -> Unit, recLib: RecipeLibrary, recRepo: R
         }
 
         Column(
-            modifier = Modifier.padding(16.dp).fillMaxWidth().verticalScroll(rememberScrollState()),
+            modifier = Modifier.padding(16.dp).fillMaxWidth(),
             verticalArrangement = Arrangement.spacedBy(16.dp),
 
             ) {
@@ -118,13 +118,19 @@ fun SearchScreen(onNavigate: (String) -> Unit, recLib: RecipeLibrary, recRepo: R
                 Text("Search")
             }
             val groupedResults = searchResults.sortedBy {it.title.lowercase()}.groupBy { it.title.first().uppercaseChar()  }
+            LazyColumn(modifier = Modifier.fillMaxWidth().weight(1f), verticalArrangement = Arrangement.spacedBy(16.dp)) {
             groupedResults.forEach { (letter, recipes) ->
-                Text(letter.toString(), style =MaterialTheme.typography.headlineSmall,fontWeight =FontWeight.Bold,
-                    modifier =Modifier.padding(16.dp, 8.dp), color = MaterialTheme.colorScheme.primary)
-
-            recipes.forEach { recipe ->
+                item {
+                    Text(
+                        letter.toString(),
+                        style = MaterialTheme.typography.headlineSmall,
+                        fontWeight = FontWeight.Bold,
+                        modifier = Modifier.padding(16.dp, 8.dp),
+                        color = MaterialTheme.colorScheme.primary
+                    )
+                }
+            items(recipes) { recipe ->
                 Card(Modifier.fillMaxWidth()
-                    .padding(10.dp)
                     .clickable{
                     if (selectedRecipe.value?.id == recipe.id) {selectedRecipe.value = null}
                     else {selectedRecipe.value = recipe}},
@@ -138,6 +144,7 @@ fun SearchScreen(onNavigate: (String) -> Unit, recLib: RecipeLibrary, recRepo: R
                     Text(recipe.title,
                         modifier = Modifier
                             .padding(10.dp),
+                        style= MaterialTheme.typography.titleLarge,
                         fontWeight = FontWeight.Bold)}
 
 
@@ -163,4 +170,4 @@ fun SearchScreen(onNavigate: (String) -> Unit, recLib: RecipeLibrary, recRepo: R
 }
 
 
-    }}
+    }}}
